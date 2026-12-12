@@ -253,12 +253,29 @@
   .it input:focus-visible + .it-box { box-shadow: 0 0 0 3px #ffb80088; }
   .it-txt b { display: block; font-size: .93rem; line-height: 1.2; color: var(--navy-900); }
   .it-txt small { display: block; font-size: .78rem; color: var(--muted); line-height: 1.3; margin-top: 1px; }
-  .it-extra { padding: 0 12px 12px; }
+  .it-extra, .it-pecas { padding: 0 12px 12px; }
+  .it-pecas .pc-tit { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin: 2px 0 8px; font-weight: 700; font-size: .86rem; color: var(--navy-900); }
+  .it-pecas .pc-tit small { font-size: .72rem; font-weight: 600; color: var(--muted); }
+  .pc-ops { display: grid; gap: 6px; margin: 0; padding: 0; border: 0; }
+  .pc-ops legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pc-op { position: relative; display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; border: 1.5px solid #e1e7ef; background: #f7f9fc; cursor: pointer; transition: border-color .15s, background-color .15s; }
+  .pc-op:hover { border-color: #b9c6d6; }
+  .pc-op:has(input:checked) { border-color: var(--navy-900); background: #fff; box-shadow: inset 3px 0 0 var(--yellow); }
+  .pc-op:has(input:focus-visible) { outline: 2px solid var(--navy-700); outline-offset: 2px; }
+  .pc-img { position: relative; flex: none; width: 40px; height: 40px; border-radius: 6px; background: #fff; border: 1px solid #e1e7ef; display: grid; place-items: center; overflow: hidden; }
+  .pc-img img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .pc-img i { font-style: normal; font-weight: 800; font-family: var(--display); color: #9aa7b8; }
+  .pc-txt { display: grid; gap: 1px; min-width: 0; }
+  .pc-txt b { font-size: .86rem; color: var(--navy-900); }
+  .pc-txt code { white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .8rem; font-weight: 700; letter-spacing: .02em; color: #3a4757; }
+  .pc-txt small { font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pc-any { background: transparent; border-style: dashed; }
+  .pc-any .pc-txt { padding-left: 2px; }
   .it-extra .med-ops { justify-content: flex-start; }
   @media (min-width: 900px) {
     .it-extra { padding-left: 46px; }
     .itens { grid-template-columns: 1fr 1fr; }
-    .it[data-it="pneu"] { grid-column: 1 / -1; }
+    .it[data-it="pneu"], .it.tem-pecas { grid-column: 1 / -1; } .it-pecas { padding-left: 46px; } .pc-ops { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
     .it-txt small { font-size: .74rem; }
   }
   @media (max-width: 899px) {
@@ -1293,7 +1310,7 @@
     fAno.disabled = !m;
   }
 
-  // O que a loja faz e vende (anúncio de vaga e roteiros da loja). Sem códigos de peça: a equipe confirma pela placa.
+  // O que a loja faz e vende (anúncio de vaga e roteiros da loja). Peças com código só vêm do catálogo (api/pecas.js).
   const ITENS = [
     { id: 'pneu', nome: 'Pneus', msg: 'pneus' },
     { id: 'alin', nome: 'Alinhamento 3D', det: 'Carro puxando ou volante torto', msg: 'alinhamento' },
@@ -1304,6 +1321,10 @@
     { id: 'oleo', nome: 'Troca de óleo e filtro', det: 'Óleo certo para o motor', msg: 'troca de óleo e filtro' },
   ];
   const itensSel = new Set(['pneu']);
+  // Itens com catálogo de peças por placa (api/pecas.js). Só consulta quando o cliente marca o item.
+  const COM_PECAS = new Set(['past', 'disco', 'susp', 'oleo']);
+  const TITULO_PECAS = { past: 'Pastilhas que servem', disco: 'Discos que servem', susp: 'Amortecedores que servem', oleo: 'Filtros de óleo que servem' };
+  let pecasOff = false;
 
   // Ficha do carro: carro (ou só a placa) + itens para marcar + um botão que manda tudo no WhatsApp.
   function ficha({ placa = '', carro = '', medidas = [] }) {
@@ -1322,7 +1343,7 @@
         <li class="it" data-it="${it.id}">
           <label><input type="checkbox" value="${it.id}"${itensSel.has(it.id) ? ' checked' : ''}><span class="it-box" aria-hidden="true"></span>
             <span class="it-txt"><b>${it.nome}</b>${it.det ? `<small>${it.det}</small>` : ''}</span></label>
-          ${it.id === 'pneu' ? `<div class="it-extra">${pneuExtra}</div>` : ''}
+          ${it.id === 'pneu' ? `<div class="it-extra">${pneuExtra}</div>` : ''}${placa && COM_PECAS.has(it.id) ? '<div class="it-pecas" hidden aria-live="polite"></div>' : ''}
         </li>`).join('')}
       </ul>
       <a class="btn btn-g arrow it-cta" id="itCotar" href="#" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>`);
@@ -1331,7 +1352,14 @@
       box.querySelectorAll('.it').forEach(li => li.classList.toggle('on', itensSel.has(li.dataset.it)));
       const ex = box.querySelector('.it-extra'); if (ex) ex.hidden = !itensSel.has('pneu');
       const med = box.querySelector('input[name="medida"]:checked');
-      const pedidos = ITENS.filter(it => itensSel.has(it.id)).map(it => it.id === 'pneu' && med ? `pneu ${med.value}` : it.msg);
+      box.querySelectorAll('.it-pecas').forEach(pc => {
+        const on = itensSel.has(pc.parentElement.dataset.it);
+        pc.hidden = !on || !pc.innerHTML;
+        pc.parentElement.classList.toggle('tem-pecas', on && !!pc.querySelector('.pc-ops'));
+      });
+      const escolhida = id => box.querySelector(`input[name="pc-${id}"]:checked`)?.value;
+      const pedidos = ITENS.filter(it => itensSel.has(it.id)).map(it =>
+        it.id === 'pneu' && med ? `pneu ${med.value}` : escolhida(it.id) ? `${it.msg} (${escolhida(it.id)})` : it.msg);
       const cta = $('itCotar'), n = pedidos.length;
       cta.classList.toggle('off', !n);
       cta.setAttribute('aria-disabled', !n);
@@ -1344,7 +1372,41 @@
     box.querySelector('.itens').addEventListener('change', e => {
       const c = e.target.closest('input[type="checkbox"]'); if (!c) return;
       c.checked ? itensSel.add(c.value) : itensSel.delete(c.value); atualizar();
+      if (c.checked) carregarPecas(c.value);
     });
+    box.querySelector('.itens').addEventListener('change', e => { if (e.target.matches('.pc-op input')) atualizar(); });
+    // Peças que servem no carro: marca, código e nome do catálogo. Sem preço: o preço vem no orçamento.
+    async function carregarPecas(id) {
+      const pc = box.querySelector(`.it[data-it="${id}"] .it-pecas`);
+      if (!pc || pecasOff || pc.dataset.st) return;
+      pc.dataset.st = 'carregando';
+      pc.innerHTML = `<p class="it-note">Buscando no catálogo as peças do seu carro<span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></p>`;
+      atualizar();
+      let d = { status: 'desligado' };
+      try {
+        const r = await fetch('/api/pecas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa, item: id }) });
+        d = await r.json();
+      } catch (_) {}
+      if (!pc.isConnected) return;
+      if (d.status === 'ok' && d.pecas?.length) {
+        pc.dataset.st = 'ok';
+        pc.innerHTML = `<p class="pc-tit">${TITULO_PECAS[id]} no seu carro <small>Preço no orçamento</small></p>
+          <fieldset class="pc-ops"><legend>${TITULO_PECAS[id]}</legend>
+            ${d.pecas.map(p => `<label class="pc-op"><input type="radio" name="pc-${id}" value="${esc(`${p.marca} ${p.codigo}`)}">
+              <span class="pc-img">${p.imagem ? `<img src="${esc(p.imagem)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<i aria-hidden="true">${esc(p.marca.slice(0, 1))}</i></span>
+              <span class="pc-txt"><b>${esc(p.marca)} <code>${esc(p.codigo)}</code></b>${p.nome ? `<small>${esc(p.nome)}</small>` : ''}</span></label>`).join('')}
+            <label class="pc-op pc-any"><input type="radio" name="pc-${id}" value="" checked><span class="pc-txt"><b>Sem preferência</b><small>A equipe indica a melhor opção</small></span></label>
+          </fieldset>`;
+      } else if (d.status === 'desligado' || d.status === 'limite') {
+        if (d.status === 'desligado') pecasOff = true;
+        delete pc.dataset.st; pc.innerHTML = '';
+      } else {
+        pc.dataset.st = 'vazio';
+        pc.innerHTML = '<p class="it-note">Para este carro, a equipe confirma a peça certa pela placa.</p>';
+      }
+      atualizar();
+    }
+    itensSel.forEach(id => COM_PECAS.has(id) && carregarPecas(id));
     box.querySelector('.med-ops')?.addEventListener('change', atualizar);
     $('itCotar').addEventListener('click', e => { if ($('itCotar').classList.contains('off')) e.preventDefault(); });
     atualizar();

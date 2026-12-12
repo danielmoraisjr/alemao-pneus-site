@@ -199,7 +199,8 @@
   .finder-out .answer { margin-top: 0; }
   .fo-tip { display: none; }
   @media (min-width: 900px) { .fo-tip { display: block; margin-top: auto; padding-top: 22px; } }
-  .finder-out:has(.med-ops) .fo-tip, .finder-out:has(.car-found) .fo-tip { display: none; }
+  .finder-out:has(.car-card) .fo-tip { display: none; }
+  .finder-out { scroll-margin-top: 86px; }
   .fo-tip small { display: block; font-size: .78rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #c9d4e3; }
   .fo-tip .sidewall.big { font-size: 1.9rem; padding: 10px 18px; margin-top: 10px; background: #0b0d10; }
   .fo-tip .sw-legend { margin-top: 10px; color: #c9d4e3; }
@@ -236,8 +237,41 @@
   .needs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; font-size: .82rem; font-weight: 700; color: var(--muted); }
   .needs button { padding: 5px 12px; border-radius: 999px; border: 1.5px solid #d3dbe6; background: #fff; color: var(--navy-900); font-weight: 700; font-size: .82rem; transition: background .15s, border-color .15s; }
   .needs button[aria-pressed="true"] { background: var(--navy-900); border-color: var(--navy-900); color: #fff; }
+  .car-card { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; background: #fff; border: 1.5px solid #d3dbe6; }
+  .car-card b { display: block; font-size: 1rem; line-height: 1.2; color: var(--navy-900); }
+  .car-card small { display: block; font-size: .78rem; font-weight: 600; color: var(--muted); }
+  .car-card .mini-plate { flex: none; }
+  .it-q { margin: 14px 0 8px !important; font-weight: 700; color: var(--navy-900) !important; font-size: .95rem !important; }
+  .itens { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .it { border-radius: 10px; background: #fff; border: 1.5px solid #e1e7ef; transition: border-color .15s, box-shadow .15s; }
+  .it.on { border-color: var(--navy-900); box-shadow: inset 3px 0 0 var(--yellow); }
+  .it > label { display: flex; align-items: center; gap: 12px; padding: 10px 12px; cursor: pointer; min-height: 48px; }
+  .it input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .it-box { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid #b8c3d1; display: grid; place-items: center; transition: background .15s, border-color .15s; }
+  .it input:checked + .it-box { background: var(--navy-900); border-color: var(--navy-900); }
+  .it input:checked + .it-box::after { content: ""; width: 10px; height: 6px; border: solid var(--yellow); border-width: 0 0 2.5px 2.5px; transform: translateY(-1px) rotate(-45deg); }
+  .it input:focus-visible + .it-box { box-shadow: 0 0 0 3px #ffb80088; }
+  .it-txt b { display: block; font-size: .93rem; line-height: 1.2; color: var(--navy-900); }
+  .it-txt small { display: block; font-size: .78rem; color: var(--muted); line-height: 1.3; margin-top: 1px; }
+  .it-extra { padding: 0 12px 12px; }
+  .it-extra .med-ops { justify-content: flex-start; }
+  @media (min-width: 900px) {
+    .it-extra { padding-left: 46px; }
+    .itens { grid-template-columns: 1fr 1fr; }
+    .it[data-it="pneu"] { grid-column: 1 / -1; }
+    .it-txt small { font-size: .74rem; }
+  }
+  @media (max-width: 899px) {
+    @supports (overflow: clip) { .finder-out { overflow: clip; } }
+    .it-extra .sidewall { font-size: .95rem; padding: 6px 10px; }
+    .it-cta { position: sticky; bottom: 96px; z-index: 2; box-shadow: 0 10px 24px -8px #041a3399; }
+  }
+  .it-note { margin: 0 0 4px !important; font-size: .82rem !important; color: var(--muted) !important; }
+  .it-note a { color: var(--navy-900); font-weight: 700; }
+  .it-cta { width: 100%; justify-content: center; margin-top: 12px !important; }
+  .it-cta.off { background: #c9d2dd; color: #4a5768; cursor: not-allowed; }
   .car-found { display: inline-flex; align-items: center; gap: 8px; margin: 2px 0 6px; padding: 4px 10px 4px 4px; border-radius: 8px; background: #fff; border: 1.5px solid #d3dbe6; font-weight: 700; color: var(--navy-900); }
-  .car-found .mini-plate { padding: 2px 8px; border-radius: 5px; border: 2px solid #16191d; border-top-width: 5px; border-top-color: #0f3d91; font-family: var(--display); letter-spacing: .08em; font-size: .85rem; color: #16191d; }
+  .mini-plate, .car-found .mini-plate { padding: 2px 8px; border-radius: 5px; border: 2px solid #16191d; border-top-width: 5px; border-top-color: #0f3d91; font-family: var(--display); letter-spacing: .08em; font-size: .85rem; color: #16191d; }
   .dots { display: inline-flex; gap: 4px; margin-left: 6px; vertical-align: middle; }
   .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--navy-700); animation: dotUp 1s infinite ease-in-out; }
   .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
@@ -684,8 +718,8 @@
     <div class="finder-box reveal">
       <div class="finder-in">
         <div class="finder-head">
-        <h2>Descubra o pneu ideal para o seu carro</h2>
-        <p>Digite a placa e a gente encontra o seu carro e a medida certa do pneu. Se preferir, escolha marca, modelo e ano.</p>
+        <h2>Peças e serviços pela placa do seu carro</h2>
+        <p>Digite a placa e escolha o que quer cotar: pneus, alinhamento, freios, suspensão e óleo. Se preferir, busque por marca, modelo e ano.</p>
         </div>
         <div class="fmode" role="group" aria-label="Como você quer buscar">
           <button type="button" id="modePlaca" aria-pressed="true">Pela placa</button>
@@ -700,7 +734,6 @@
           <button class="btn btn-y arrow" type="submit">Buscar</button>
         </form>
         <p class="plate-hint" id="plateHint">Placa antiga ou Mercosul.</p>
-        <div class="needs" id="needs" role="group" aria-label="O que você precisa"><span>Precisa de:</span></div>
         <form class="sel-grid" id="finderForm" autocomplete="off" hidden>
           <div class="field"><label for="fMarca">Marca</label><select id="fMarca"><option value="">Escolha a marca</option></select></div>
           <div class="field"><label for="fModelo">Modelo</label><select id="fModelo" disabled><option value="">Escolha o modelo</option></select></div>
@@ -710,7 +743,7 @@
         <div class="quick-cars" id="quickCars" hidden><span>Mais procurados:</span></div>
       </div>
       <div class="finder-out">
-        <div class="fo-head"><span class="av"><span class="lg"></span></span><span><b>Alemão Pneus</b><small>Assistente de pneus</small></span></div>
+        <div class="fo-head"><span class="av"><span class="lg"></span></span><span><b>Alemão Pneus</b><small>Orçamento pela placa</small></span></div>
         <div class="answer" id="fAnswer" aria-live="polite"></div>
         <div class="fo-tip" aria-hidden="true">
           <small>Como ler a medida na lateral do pneu</small>
@@ -1232,7 +1265,7 @@
     fx();
   })();
 
-  // Busca de pneu: Marca → Modelo → Ano, com as medidas de fábrica do arquivo data/medidas-pneus.js
+  // Itens do carro: pela placa (api/placa.js) ou por marca → modelo → ano (medidas de pneu em data/medidas-pneus.js)
   const AV = '<span class="av"><span class="lg"></span></span>';
   const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const MP = Array.isArray(window.MEDIDAS_PNEUS) ? window.MEDIDAS_PNEUS : [];
@@ -1242,13 +1275,16 @@
   const MSG_FOTO = 'Olá, Alemão! Não achei meu carro na lista do site. Vou mandar uma foto da lateral do pneu para vocês verem a medida.';
   const anosDe = m => { const ys = new Set(); m.faixas.forEach(f => { for (let y = f.de; y <= f.ate; y++) ys.add(y); }); return [...ys].sort((a, b) => b - a); };
   const modeloSel = () => MP.find(m => m.marca === fMarca.value && m.modelo === fModelo.value);
+  const medidasDe = (m, ano) => { const f = m && m.faixas.find(x => ano >= x.de && ano <= x.ate); return f ? [...f.medidas.map(x => [x, false]), ...f.conferir.map(x => [x, true])] : []; };
   const sidewall = (med, conf) => { const m = med.match(/(\d+)\/(\d+) R(\d+)/);
     return `<span class="sidewall${conf ? ' conf' : ''}"><u style="--c:#ffb800">${m[1]}</u>/<u style="--c:#6fd3ff">${m[2]}</u>&nbsp;<u style="--c:#34d27b">R${m[3]}</u></span>`; };
+  const fala = html => { $('fAnswer').innerHTML = AV + `<div class="bubble">${html}</div>`; };
+  const lista = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : (l[0] || '');
   fMarca.innerHTML = opt('', 'Escolha a marca') + [...new Set(MP.map(m => m.marca))].sort((a, b) => a.localeCompare(b, 'pt')).map(m => opt(m)).join('') + opt(OUTRO, 'Outra marca');
   function encherModelos() {
-    const lista = MP.filter(m => m.marca === fMarca.value).map(m => m.modelo).sort((a, b) => a.localeCompare(b, 'pt'));
-    fModelo.innerHTML = opt('', 'Escolha o modelo') + lista.map(m => opt(m)).join('') + (lista.length ? opt(OUTRO, 'Meu modelo não está aqui') : '');
-    fModelo.disabled = !lista.length;
+    const l = MP.filter(m => m.marca === fMarca.value).map(m => m.modelo).sort((a, b) => a.localeCompare(b, 'pt'));
+    fModelo.innerHTML = opt('', 'Escolha o modelo') + l.map(m => opt(m)).join('') + (l.length ? opt(OUTRO, 'Meu modelo não está aqui') : '');
+    fModelo.disabled = !l.length;
     fAno.innerHTML = opt('', 'Escolha o ano'); fAno.disabled = true;
   }
   function encherAnos() {
@@ -1256,87 +1292,97 @@
     fAno.innerHTML = opt('', 'Escolha o ano') + (m ? anosDe(m).map(y => opt(y)).join('') : '');
     fAno.disabled = !m;
   }
-  // Contexto quando o carro veio da placa: mostra o carro encontrado e leva a placa na mensagem do WhatsApp.
-  let ctx = null;
-  const ctxHead = () => ctx ? `<span class="car-found"><span class="mini-plate">${esc(ctx.placa)}</span>${esc(ctx.desc)}</span><br>` : '';
-  const ctxMsg = () => ctx ? ` Placa ${ctx.placa}.` : '';
-  const btnFoto = (txt = 'Mandar foto do pneu no WhatsApp') => `<a class="btn btn-g arrow" href="${wa(MSG_FOTO)}" target="_blank" rel="noopener">${txt}</a>`;
-  function responder() {
-    let html;
-    if (!MP.length || fMarca.value === OUTRO || fModelo.value === OUTRO) {
-      html = `Não achou o seu carro? <b>Mande uma foto da lateral do pneu</b> no WhatsApp que a gente identifica a medida na hora.${btnFoto()}`;
-    } else if (!fMarca.value) {
-      html = 'Oi! 👋 Escolha a <b>marca</b>, o <b>modelo</b> e o <b>ano</b> do seu carro que eu te mostro as medidas de fábrica.';
-    } else if (!fModelo.value) {
-      html = `Boa! Agora escolha o <b>modelo</b> do seu ${esc(fMarca.value)}.`;
-    } else if (!fAno.value) {
-      html = `Show! Agora o <b>ano</b> do seu ${esc(fModelo.value)}.`;
-    } else {
-      const m = modeloSel(), ano = +fAno.value, f = m && m.faixas.find(x => ano >= x.de && ano <= x.ate);
-      const carro = `${m.marca} ${m.modelo} ${ano}`;
-      const ops = f ? [...f.medidas.map(x => [x, false]), ...f.conferir.map(x => [x, true])] : [];
-      if (!ops.length) {
-        html = `Ainda não tenho a medida do <b>${esc(carro)}</b> aqui. Mande uma foto da lateral do pneu que a gente confirma rapidinho.${btnFoto()}`;
-      } else {
-        const varias = ops.length > 1;
-        html = `Medida${varias ? 's' : ''} de fábrica do <b>${esc(carro)}</b>${varias ? ' (varia conforme a versão, escolha a que está no seu pneu)' : ''}:
-          <fieldset class="med-ops" id="medOps"><legend>Medidas de fábrica</legend>${ops.map(([x, conf], i) => `
-            <label class="med-op"><input type="radio" name="medida" value="${esc(x)}"${!varias ? ' checked' : ''}>${sidewall(x, conf)}<small${conf ? ' class="conf"' : ''}>Aro ${x.split('R')[1]}${conf ? ' · a confirmar' : ''}</small></label>`).join('')}
-          </fieldset>
-          <div class="sw-legend"><span><i style="--c:#ffb800"></i>largura</span><span><i style="--c:#6fd3ff"></i>perfil</span><span><i style="--c:#34d27b"></i>aro</span></div>
-          <p class="med-note"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>Confirme na lateral do pneu ou na etiqueta da porta do motorista.</p>
-          <a class="btn btn-g arrow" id="medCotar" href="#" target="_blank" rel="noopener">Cotar esse pneu no WhatsApp</a>
-          <br><a class="med-alt" href="${wa(MSG_FOTO)}" target="_blank" rel="noopener">Não é nenhuma dessas? Mande uma foto do pneu</a>`;
-        $('fAnswer').innerHTML = AV + `<div class="bubble">${ctxHead()}${html}</div>`;
-        const cotar = () => {
-          const sel = $('fAnswer').querySelector('input[name="medida"]:checked');
-          const msg = (sel ? `Olá, Alemão! Quero cotar pneu ${sel.value} para o meu ${carro}.`
-            : `Olá, Alemão! Quero cotar pneu para o meu ${carro}. Pelo site, as medidas de fábrica são ${ops.map(o => o[0]).join(' ou ')}. Qual é a do meu carro?`) + ctxMsg();
-          $('medCotar').href = wa(msg);
-        };
-        $('medOps').addEventListener('change', cotar); cotar();
-        return;
-      }
-    }
-    $('fAnswer').innerHTML = AV + `<div class="bubble">${ctxHead()}${html}</div>`;
+
+  // O que a loja faz e vende (anúncio de vaga e roteiros da loja). Sem códigos de peça: a equipe confirma pela placa.
+  const ITENS = [
+    { id: 'pneu', nome: 'Pneus', msg: 'pneus' },
+    { id: 'alin', nome: 'Alinhamento 3D', det: 'Carro puxando ou volante torto', msg: 'alinhamento' },
+    { id: 'bal', nome: 'Balanceamento', det: 'Volante tremendo na estrada', msg: 'balanceamento' },
+    { id: 'past', nome: 'Pastilhas de freio', det: 'Freio chiando ou pedal baixo', msg: 'pastilhas de freio' },
+    { id: 'disco', nome: 'Discos de freio', det: 'Pedal tremendo na freada', msg: 'discos de freio' },
+    { id: 'susp', nome: 'Amortecedores e suspensão', det: 'Barulho no buraco ou carro balançando', msg: 'suspensão' },
+    { id: 'oleo', nome: 'Troca de óleo e filtro', det: 'Óleo certo para o motor', msg: 'troca de óleo e filtro' },
+  ];
+  const itensSel = new Set(['pneu']);
+
+  // Ficha do carro: carro (ou só a placa) + itens para marcar + um botão que manda tudo no WhatsApp.
+  function ficha({ placa = '', carro = '', medidas = [] }) {
+    const varias = medidas.length > 1;
+    const sub = carro ? (placa ? 'Encontrado pela placa' : 'Medidas de fábrica') : 'A equipe identifica o carro pela placa';
+    const pneuExtra = medidas.length
+      ? `<p class="it-note">Medida${varias ? 's' : ''} de fábrica${varias ? ', escolha a que está no seu pneu' : ''}:</p>
+         <fieldset class="med-ops"><legend>Medida do pneu</legend>${medidas.map(([x, conf]) => `
+           <label class="med-op"><input type="radio" name="medida" value="${esc(x)}"${!varias ? ' checked' : ''}>${sidewall(x, conf)}<small${conf ? ' class="conf"' : ''}>Aro ${x.split('R')[1]}${conf ? ' · a confirmar' : ''}</small></label>`).join('')}
+         </fieldset>`
+      : `<p class="it-note">${placa ? 'A medida certa a gente confirma pela placa.' : `Sem a medida aqui. <a href="${wa(MSG_FOTO)}" target="_blank" rel="noopener">Mande uma foto do pneu</a>.`}</p>`;
+    fala(`
+      <div class="car-card">${placa ? `<span class="mini-plate">${esc(placa)}</span>` : ''}<span><b>${esc(carro || 'Seu carro')}</b><small>${sub}</small></span></div>
+      <p class="it-q">O que você quer cotar${carro ? ' para ele' : ''}?</p>
+      <ul class="itens">${ITENS.map(it => `
+        <li class="it" data-it="${it.id}">
+          <label><input type="checkbox" value="${it.id}"${itensSel.has(it.id) ? ' checked' : ''}><span class="it-box" aria-hidden="true"></span>
+            <span class="it-txt"><b>${it.nome}</b>${it.det ? `<small>${it.det}</small>` : ''}</span></label>
+          ${it.id === 'pneu' ? `<div class="it-extra">${pneuExtra}</div>` : ''}
+        </li>`).join('')}
+      </ul>
+      <a class="btn btn-g arrow it-cta" id="itCotar" href="#" target="_blank" rel="noopener">Pedir orçamento no WhatsApp</a>`);
+    const box = $('fAnswer');
+    const atualizar = () => {
+      box.querySelectorAll('.it').forEach(li => li.classList.toggle('on', itensSel.has(li.dataset.it)));
+      const ex = box.querySelector('.it-extra'); if (ex) ex.hidden = !itensSel.has('pneu');
+      const med = box.querySelector('input[name="medida"]:checked');
+      const pedidos = ITENS.filter(it => itensSel.has(it.id)).map(it => it.id === 'pneu' && med ? `pneu ${med.value}` : it.msg);
+      const cta = $('itCotar'), n = pedidos.length;
+      cta.classList.toggle('off', !n);
+      cta.setAttribute('aria-disabled', !n);
+      cta.textContent = n ? `Pedir orçamento de ${n} ${n > 1 ? 'itens' : 'item'} no WhatsApp` : 'Marque o que você quer cotar';
+      const quem = carro ? `o meu ${carro}` : 'o meu carro';
+      const msg = `Olá, Alemão! Quero orçamento para ${quem}${placa ? ` (placa ${placa})` : ''}: ${lista(pedidos)}.` +
+        (itensSel.has('pneu') && !med && medidas.length ? ` Pelo site, a medida de fábrica é ${medidas.map(o => o[0]).join(' ou ')}.` : '');
+      cta.href = n ? wa(msg) : '#';
+    };
+    box.querySelector('.itens').addEventListener('change', e => {
+      const c = e.target.closest('input[type="checkbox"]'); if (!c) return;
+      c.checked ? itensSel.add(c.value) : itensSel.delete(c.value); atualizar();
+    });
+    box.querySelector('.med-ops')?.addEventListener('change', atualizar);
+    $('itCotar').addEventListener('click', e => { if ($('itCotar').classList.contains('off')) e.preventDefault(); });
+    atualizar();
   }
-  fMarca.addEventListener('change', () => { ctx = null; encherModelos(); responder(); });
-  fModelo.addEventListener('change', () => { ctx = null; encherAnos(); responder(); });
-  fAno.addEventListener('change', () => { ctx = null; responder(); });
+
+  function responder() {
+    if (!MP.length || fMarca.value === OUTRO || fModelo.value === OUTRO)
+      return fala(`Não achou o seu carro? <b>Mande uma foto da lateral do pneu</b> no WhatsApp que a gente identifica a medida na hora.<a class="btn btn-g arrow" href="${wa(MSG_FOTO)}" target="_blank" rel="noopener">Mandar foto do pneu no WhatsApp</a>`);
+    if (!fMarca.value) return fala('Oi! 👋 Escolha a <b>marca</b>, o <b>modelo</b> e o <b>ano</b> do seu carro que eu mostro os itens para ele.');
+    if (!fModelo.value) return fala(`Boa! Agora escolha o <b>modelo</b> do seu ${esc(fMarca.value)}.`);
+    if (!fAno.value) return fala(`Show! Agora o <b>ano</b> do seu ${esc(fModelo.value)}.`);
+    const m = modeloSel(), ano = +fAno.value;
+    ficha({ carro: `${m.marca} ${m.modelo} ${ano}`, medidas: medidasDe(m, ano) });
+  }
+  fMarca.addEventListener('change', () => { encherModelos(); responder(); });
+  fModelo.addEventListener('change', () => { encherAnos(); responder(); });
+  fAno.addEventListener('change', responder);
   [['Chevrolet', 'Onix'], ['Hyundai', 'HB20'], ['Volkswagen', 'Gol'], ['Fiat', 'Strada'], ['Fiat', 'Argo'], ['Renault', 'Kwid'], ['Toyota', 'Corolla'], ['Toyota', 'Hilux']]
     .filter(([ma, mo]) => MP.some(m => m.marca === ma && m.modelo === mo)).forEach(([ma, mo]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = mo;
       b.addEventListener('click', () => { fMarca.value = ma; encherModelos(); fModelo.value = mo; encherAnos(); responder(); fAno.focus(); });
       $('quickCars').append(b);
     });
-  $('finderForm').addEventListener('submit', e => { e.preventDefault(); responder(); $('fAnswer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' }); });
+  const mostrarResposta = () => document.querySelector('.finder-out').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  $('finderForm').addEventListener('submit', e => { e.preventDefault(); responder(); mostrarResposta(); });
 
-  // Busca pela placa (api/placa.js). Sem a chave da consulta ligada, a placa vai direto para o WhatsApp.
+  // Placa: sem a chave da consulta ligada (ou sem saldo), a ficha abre só com a placa e a equipe identifica o carro.
   const fPlaca = $('fPlaca'), plateBox = fPlaca.closest('.plate');
   const PLACA_RE = /^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$/;
-  const NEEDS = ['Pneu', 'Alinhamento', 'Balanceamento', 'Freio', 'Suspensão', 'Troca de óleo'];
-  const needSel = new Set();
-  NEEDS.forEach(n => {
-    const b = document.createElement('button'); b.type = 'button'; b.textContent = n; b.setAttribute('aria-pressed', 'false');
-    b.addEventListener('click', () => { const on = !needSel.has(n); on ? needSel.add(n) : needSel.delete(n); b.setAttribute('aria-pressed', on); });
-    $('needs').append(b);
-  });
-  const needsTxt = () => { const l = [...needSel].map(n => n.toLowerCase()); return l.length ? (l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0]) : 'pneu'; };
-  const querPneu = () => !needSel.size || needSel.has('Pneu');
-  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-  const fala = html => { $('fAnswer').innerHTML = AV + `<div class="bubble">${html}</div>`; };
-  const btnWa = (msg, txt = 'Pedir orçamento no WhatsApp') => `<a class="btn btn-g arrow" href="${wa(msg)}" target="_blank" rel="noopener">${txt}</a>`;
+  const norm = t => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
   fPlaca.addEventListener('input', () => {
     const v = fPlaca.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
     if (fPlaca.value !== v) fPlaca.value = v;
     plateBox.classList.remove('bad');
   });
-  // Acha o modelo na tabela de medidas: o nome mais longo que aparece no modelo/versão da placa (Onix Plus antes de Onix).
-  function acharModelo(d) {
-    const alvo = ` ${norm(d.modelo)} ${norm(d.versao)} `;
-    return MP.filter(m => m.marca === d.marca && alvo.includes(` ${norm(m.modelo)} `))
-      .sort((a, b) => b.modelo.length - a.modelo.length)[0];
-  }
+  // Modelo da tabela de medidas: o nome mais longo que aparece no modelo/versão da placa (Onix Plus antes de Onix).
+  const acharModelo = d => { const alvo = ` ${norm(d.modelo)} ${norm(d.versao)} `;
+    return MP.filter(m => m.marca === d.marca && alvo.includes(` ${norm(m.modelo)} `)).sort((a, b) => b.modelo.length - a.modelo.length)[0]; };
   async function buscarPlaca(placa) {
     fala(`Consultando a placa <b>${esc(placa)}</b><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>`);
     let d = { status: 'desligado' };
@@ -1344,25 +1390,13 @@
       const r = await fetch('/api/placa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa }) });
       d = await r.json();
     } catch (_) {}
-    const pedido = `Olá, Alemão! A placa do meu carro é ${placa}. Quero orçamento de ${needsTxt()}.`;
     if (d.status === 'ok') {
-      const desc = [d.marca, d.versao || d.modelo, d.ano].filter(Boolean).join(' ');
-      ctx = { placa, desc };
-      const m = acharModelo(d), ano = +d.ano;
-      if (querPneu() && m && anosDe(m).includes(ano)) {
-        fMarca.value = m.marca; encherModelos(); fModelo.value = m.modelo; encherAnos(); fAno.value = String(ano);
-        responder();
-        return;
-      }
-      const precisa = querPneu() ? 'Ainda não tenho a medida de fábrica dele aqui, mas a equipe confirma pela placa.' : `Manda pra gente que já te passamos o orçamento de <b>${esc(needsTxt())}</b>.`;
-      fala(`${ctxHead()}${precisa}${btnWa(`Olá, Alemão! Meu carro é ${desc}, placa ${placa}. Quero orçamento de ${needsTxt()}.`)}`);
+      const m = acharModelo(d);
+      ficha({ placa, carro: [d.marca, d.versao || d.modelo, d.ano].filter(Boolean).join(' '), medidas: m ? medidasDe(m, +d.ano) : [] });
     } else if (d.status === 'nao_encontrada') {
-      ctx = null;
-      fala(`Não encontrei a placa <b>${esc(placa)}</b>. Confere as letras e os números, ou busque por <button type="button" class="med-alt" data-ir-carro>marca, modelo e ano</button>.${btnWa(pedido, 'Mandar a placa no WhatsApp')}`);
+      fala(`Não encontrei a placa <b>${esc(placa)}</b>. Confere as letras e os números, ou busque por <button type="button" class="med-alt" data-ir-carro>marca, modelo e ano</button>.`);
     } else {
-      // Consulta desligada, sem saldo ou fora do ar: o atendimento consulta pela placa.
-      ctx = null;
-      fala(`Placa <b>${esc(placa)}</b> anotada! Manda pra gente no WhatsApp que a equipe consulta o seu carro e já te passa a medida e o preço.${btnWa(pedido, 'Enviar placa no WhatsApp')}`);
+      ficha({ placa });
     }
   }
   $('plateForm').addEventListener('submit', e => {
@@ -1373,15 +1407,15 @@
       fala(placa ? 'Essa placa parece incompleta. O formato é <b>ABC1D23</b> (Mercosul) ou <b>ABC1234</b> (antiga).' : 'Digite a <b>placa</b> do seu carro para começar.');
       fPlaca.focus(); return;
     }
+    fPlaca.blur();
     buscarPlaca(placa);
-    $('fAnswer').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'nearest' });
+    mostrarResposta();
   });
   function modo(placa) {
     $('modePlaca').setAttribute('aria-pressed', placa); $('modeCarro').setAttribute('aria-pressed', !placa);
-    $('plateForm').hidden = $('plateHint').hidden = $('needs').hidden = !placa;
+    $('plateForm').hidden = $('plateHint').hidden = !placa;
     $('finderForm').hidden = $('quickCars').hidden = placa;
-    ctx = null;
-    if (placa) fala('Oi! 👋 Digite a <b>placa</b> do seu carro que eu encontro a medida certa do pneu.'); else responder();
+    if (placa) fala('Oi! 👋 Digite a <b>placa</b> do seu carro e escolha o que quer cotar: pneus, alinhamento, freios, suspensão ou óleo.'); else responder();
   }
   $('modePlaca').addEventListener('click', () => { modo(true); fPlaca.focus(); });
   $('modeCarro').addEventListener('click', () => { modo(false); fMarca.focus(); });

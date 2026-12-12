@@ -543,7 +543,10 @@
   .hours td { padding: 6px 0; border-bottom: 1px solid var(--line-dark); }
   .hours td:last-child { text-align: right; }
   .hours tr.now td { color: var(--yellow); font-weight: 700; }
-  .fine { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line-dark); font-size: .88rem; color: var(--muted-dark); padding-bottom: 90px; }
+  .fine { margin-top: 36px; padding-top: 18px; border-top: 1px solid var(--line-dark); font-size: .88rem; color: var(--muted-dark); padding-bottom: 90px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; }
+  .fine .credito { font-size: .78rem; letter-spacing: .02em; white-space: nowrap; }
+  .contact .fine .credito a { color: inherit; border-bottom-color: transparent; opacity: .75; transition: opacity .2s, border-color .2s; }
+  .contact .fine .credito a:hover, .contact .fine .credito a:focus-visible { opacity: 1; border-color: var(--yellow); }
   @media (min-width: 900px) { .fine { padding-bottom: 0; } }
 
   /* ===== Dock celular ===== */
@@ -860,7 +863,7 @@
         <table class="hours"><tbody id="hoursTable"></tbody></table>
       </div>
     </div>
-    <p class="fine">© <span id="year"></span> Alemão Pneus · Bassetto Pneus Ltda · CNPJ 04.174.056/0001-13 · Av. Mal. Floriano Peixoto, 350 – Centro, Botucatu – SP</p>
+    <p class="fine"><span>© <span id="year"></span> Alemão Pneus · Bassetto Pneus Ltda · CNPJ 04.174.056/0001-13 · Av. Mal. Floriano Peixoto, 350 – Centro, Botucatu – SP</span><span class="credito"><a href="https://www.dmsites.com.br" target="_blank" rel="noopener">Feito por DM Group</a></span></p>
   </div>
 </footer>
 

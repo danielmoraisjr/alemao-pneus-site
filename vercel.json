@@ -38,5 +38,12 @@
         }
       ]
     }
+  ],
+  "redirects": [
+    {
+      "source": "/cliente/:path*",
+      "destination": "/",
+      "permanent": false
+    }
   ]
 }

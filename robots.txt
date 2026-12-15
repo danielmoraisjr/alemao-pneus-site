@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /gestao/
+Disallow: /cliente/
+Sitemap: https://www.alemaopneusbotucatu.com.br/sitemap.xml

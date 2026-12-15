@@ -1,0 +1,7 @@
+# Integração Alemão Pneus — desenvolvimento
+Projeto Supabase: uhcetfgjexrbobpacloj. Plano inicial sem custo adicional. A branch não altera a produção.
+Painel: /gestao/; acesso por Supabase Auth, conta previamente criada no painel Supabase e autorizada com app_metadata.alemao_role = "admin" (apenas administração de confiança). O token fica na memória. Não há cadastro público.
+API: POST /functions/v1/pedidos, Bearer token de administrador, request_id UUID, name, phone, vehicle opcional, items [{id,quantity}]. O servidor verifica a conta, valida os campos e calcula preços no banco; a chave de serviço nunca vai para o navegador. Reenvio com o mesmo request_id é idempotente; estoque publicado precisa estar atualizado em até 30 minutos. A solicitação fica pending_master, não confirma venda nem reserva no Master.
+Catálogo: GET /rest/v1/catalog_items, combos e combo_items, leitura pública somente publicada; não há quantidades exatas, dados pessoais ou custos internos nesses registros.
+Não há importação/baixa de estoque de produção, pagamento, conector real nem cadastro de clientes no Master. Primeiro validar fornecedor, procedimento oficial, backups, exportação filtrada e ambiente de testes. Não editar arquivos DBF/CDX/FPT de produção.
+Antes de publicar: autenticação do administrador, teste ponta a ponta por HTTPS, regras antiabuso para checkout público, autorização e contrato de API do Master, verificação de plano de hospedagem comercial e backup. A versão atual é apenas para administração/teste.

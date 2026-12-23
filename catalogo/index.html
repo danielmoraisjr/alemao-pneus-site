@@ -1,1 +1,102 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Consulte pneus e medidas disponíveis na Alemão Pneus em Botucatu, SP. Retirada e instalação na loja."><link rel="canonical" href="https://www.alemaopneusbotucatu.com.br/catalogo/"><title>Catálogo de pneus em Botucatu | Alemão Pneus</title><style>*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#0a2745;font:15px system-ui}header{background:#082744;color:#fff;padding:20px 5%;border-bottom:4px solid #ffbc19;display:flex;justify-content:space-between;gap:12px}header a{color:#fff;text-decoration:none;font-weight:700}main{max-width:1160px;padding:35px 20px;margin:auto}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-1px}input{font:inherit;width:100%;max-width:450px;padding:13px;border:1px solid #d0dae5;border-radius:9px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px;margin-top:22px}.card{background:white;border-radius:14px;padding:23px;border:1px solid #dde4ec}.muted{color:#63778a}button{padding:10px 14px;border:0;border-radius:8px;background:#082744;color:white;font:inherit;font-weight:700}</style></head><body><header><a href="/">ALEMÃO PNEUS</a></header><main><h1>Pneus em Botucatu</h1><p>Catálogo da loja · Retirada e instalação presencial.</p><label for="search">Buscar por medida, marca ou modelo</label><p><input id="search" placeholder="Ex.: 195/55 R15"></p><p class="muted" id="status" role="status">Consultando catálogo…</p><div class="grid" id="grid"></div><button id="more" hidden>Mostrar mais</button><p class="muted">Compra online e reserva serão habilitadas após confirmação da integração com o estoque. Nenhuma cobrança é realizada aqui atualmente.</p></main><script>const $=id=>document.getElementById(id);let data=[],limit=24;function draw(){const q=$("search").value.trim().toLowerCase(),hits=data.filter(x=>[x.title,x.brand,x.size_label].join(" ").toLowerCase().includes(q));$("grid").replaceChildren();for(const x of hits.slice(0,limit)){let card=document.createElement("article");card.className="card";for(const [tag,t] of [["h2",x.size_label||x.brand||"Pneu"],["p",x.title],["strong",new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(x.price_cents/100)]]){let n=document.createElement(tag);n.textContent=t;card.append(n)}$("grid").append(card)}$("status").textContent=hits.length?hits.length+" produtos com estoque validado":data.length?"Nenhum produto encontrado.":"Catálogo em atualização. Ainda não há produtos com disponibilidade confirmada.";$("more").hidden=hits.length<=limit}async function load(){try{const r=await fetch("https://uhcetfgjexrbobpacloj.supabase.co/rest/v1/catalog_items?select=title,brand,size_label,price_cents&kind=eq.product&published=eq.true&available=eq.true&synced_at=gte."+encodeURIComponent(new Date(Date.now()-1800000).toISOString())+"&order=title&limit=1000",{headers:{apikey:"sb_publishable_3Ezxb6N8FpIRHeP9GXOLfw_Rfgfiq3L"}});if(!r.ok)throw Error();data=await r.json();draw()}catch{$("status").textContent="Não foi possível carregar o catálogo. Tente novamente em instantes."}}let timer;$("search").oninput=()=>{limit=24;draw();clearTimeout(timer);timer=setTimeout(()=>{let v=$("search").value.trim().toUpperCase();if(/^\d{3}\/\d{2,3} ?R\d{2}$/.test(v))window.apTrack?.("measure",v)},600)};$("more").onclick=()=>{limit+=24;draw()};load();</script><script defer src="/assets/analytics-v2.js"></script></body></html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pneus em Botucatu por medida, carro ou placa | Alemão Pneus</title>
+<meta name="description" content="Encontre o pneu certo para o seu carro na Alemão Pneus, em Botucatu – SP. Busque por medida, por carro ou pela placa, sem cadastro. Retirada e montagem na loja.">
+<link rel="canonical" href="https://www.alemaopneusbotucatu.com.br/catalogo/">
+<meta name="theme-color" content="#06254a">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Alemão Pneus">
+<meta property="og:url" content="https://www.alemaopneusbotucatu.com.br/catalogo/">
+<meta property="og:title" content="Encontre o pneu do seu carro | Alemão Pneus">
+<meta property="og:description" content="Busque por medida, por carro ou pela placa, sem cadastro. Retirada e montagem na loja, em Botucatu.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M8 30Q30 10 50 8Q70 10 92 30V38Q90 70 50 96Q10 70 8 38Z' fill='%2306254a' stroke='%23ffb800' stroke-width='8'/%3E%3C/svg%3E">
+<link rel="preload" href="/assets/optimized/v1-4.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/catalogo/catalogo.css">
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="/" aria-label="Alemão Pneus, página inicial"><img src="/assets/optimized/v1-8.webp" alt="" width="53" height="50"><b>ALEMÃO PNEUS</b></a>
+    <a class="voltar" href="/">Voltar ao site</a>
+  </div>
+</header>
+
+<main>
+  <section class="busca" aria-labelledby="t">
+    <div class="wrap busca-in">
+      <div class="busca-form">
+        <h1 id="t">Qual é o pneu do <span>seu carro?</span></h1>
+        <div class="modos" role="group" aria-label="Como você quer buscar">
+          <button type="button" data-modo="medida" aria-pressed="true">Medida</button>
+          <button type="button" data-modo="carro" aria-pressed="false">Carro</button>
+          <button type="button" data-modo="placa" aria-pressed="false">Placa</button>
+        </div>
+
+        <form id="f-medida" class="linha" autocomplete="off">
+          <label style="--c:#ffb800">Largura<select id="largura"></select></label>
+          <label style="--c:#6fd3ff">Altura<select id="perfil"></select></label>
+          <label style="--c:#34d27b">Aro<select id="aro"></select></label>
+        </form>
+        <form id="f-carro" class="linha" autocomplete="off" hidden>
+          <label>Marca<select id="marca"></select></label>
+          <label>Modelo<select id="modelo" disabled></select></label>
+          <label>Ano<select id="ano" disabled></select></label>
+        </form>
+        <form id="f-placa" class="linha placa" autocomplete="off" novalidate hidden>
+          <label>Placa do carro<input id="placa" maxlength="8" placeholder="ABC1D23" autocapitalize="characters" spellcheck="false" enterkeyhint="search"></label>
+          <button class="bt am" type="submit">Buscar</button>
+        </form>
+        <p class="aviso" id="aviso" role="status"></p>
+        <div class="opcoes" id="opcoes"></div>
+      </div>
+
+      <!-- A lateral do pneu acompanha a escolha: a parte da medida que está sendo escolhida acende -->
+      <div class="pneu" aria-hidden="true">
+        <svg viewBox="0 0 400 400">
+          <circle cx="200" cy="200" r="193" fill="none" stroke="#0a0d11" stroke-width="12" stroke-dasharray="15 5.2"/>
+          <circle cx="200" cy="200" r="186" fill="#15191f"/>
+          <circle cx="200" cy="200" r="172" fill="none" stroke="#2a3039" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="118" fill="none" stroke="#2a3039" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="110" fill="#041a33" stroke="#aab4c0" stroke-width="7"/>
+          <g stroke="#aab4c0" stroke-width="15" stroke-linecap="round"><path d="M200 176V104M223 193l68-22M214 219l42 58M186 219l-42 58M177 193l-68-22"/></g>
+          <circle cx="200" cy="200" r="27" fill="#aab4c0"/><circle cx="200" cy="200" r="11" fill="#041a33"/>
+          <path id="arco" d="M63 200a137 137 0 0 1 274 0" fill="none"/>
+          <text class="gravado" text-anchor="middle"><textPath href="#arco" startOffset="50%"><tspan id="g1">205</tspan><tspan>/</tspan><tspan id="g2">55</tspan><tspan dx="9" id="g3">R16</tspan></textPath></text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap lista" aria-labelledby="res">
+    <div class="lista-topo">
+      <h2 id="res" role="status">Carregando os pneus…</h2>
+      <label id="filtro" hidden>Marca do pneu<select id="fabricante"></select></label>
+    </div>
+    <ul class="pneus" id="pneus"></ul>
+    <button type="button" class="bt li" id="mais" hidden>Mostrar mais pneus</button>
+    <div class="vazio" id="vazio" hidden></div>
+    <p class="retirada"><b>Retirada e montagem na loja.</b> Não fazemos entrega de pneus. Av. Mal. Floriano Peixoto, 350, Centro, Botucatu.</p>
+  </section>
+</main>
+
+<footer class="wrap pe"><p>© Alemão Pneus · Bassetto Pneus Ltda · CNPJ 04.174.056/0001-13</p><a href="/privacidade/">Política de privacidade</a></footer>
+
+<button type="button" class="barra" id="barra" hidden><span id="barraTxt"></span><b>Ver pedido</b></button>
+<dialog class="pedido" id="pedido" aria-labelledby="pt">
+  <div class="pedido-topo"><h2 id="pt">Seu pedido</h2><button type="button" id="fechar" aria-label="Fechar">×</button></div>
+  <ul id="itens"></ul>
+  <label class="combo"><input type="checkbox" id="combo"><span><b id="comboNome"></b><small id="comboTxt"></small></span></label>
+  <p class="total"><span id="totalRot"></span><b id="total"></b></p>
+  <p class="nota">Retirada na loja, não entregamos. Nada é cobrado aqui: a equipe confirma o estoque e o valor com você.</p>
+  <a class="bt vd" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
+</dialog>
+
+<script src="/data/medidas-pneus.js"></script>
+<script src="/catalogo/catalogo.js"></script>
+<script defer src="/assets/analytics-v2.js"></script>
+</body>
+</html>

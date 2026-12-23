@@ -1,0 +1,222 @@
+// Catálogo de pneus: busca por medida, carro ou placa (sem login) e pedido pelo WhatsApp.
+(() => {
+  /* ===== Fácil de editar ===== */
+  const WHATSAPP = '5514997987912';
+  // Combo oferecido a quem escolhe pneus. precoCentavos: valor do combo pelo site (ex.: 14000 = R$ 140,00).
+  // Enquanto for null, o site mostra "valor na confirmação" e não soma nada ao total.
+  const COMBO = { nome: 'Combo de serviços', itens: 'alinhamento, balanceamento e bicos novos', precoCentavos: null };
+
+  /* ===== Fonte dos produtos: painel (Supabase). A chave é pública, só lê o que está publicado. ===== */
+  const API = 'https://uhcetfgjexrbobpacloj.supabase.co/rest/v1/catalog_items';
+  const CHAVE = 'sb_publishable_3Ezxb6N8FpIRHeP9GXOLfw_Rfgfiq3L';
+  const VALIDADE = 30 * 60 * 1000;   // sem sincronizar há mais que isso, estoque e preço viram "a confirmar"
+  const PAGINA = 24;
+
+  const $ = id => document.getElementById(id);
+  const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const wa = m => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`;
+  const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
+  const opcoes = (sel, rotulo, lista, valor = '') => {
+    sel.replaceChildren(new Option(rotulo, ''), ...lista.map(v => new Option(v, v)));
+    sel.value = lista.map(String).includes(String(valor)) ? valor : '';
+  };
+  const unicos = l => [...new Set(l)];
+  const lerMedida = t => { const m = String(t || '').match(/(\d{3})\s*\/\s*(\d{2})\s*Z?R\s*(\d{2})/i); return m && { l: +m[1], p: +m[2], a: +m[3] }; };
+  const chave = m => `${m.l}/${m.p} R${m.a}`;
+
+  const CARROS = Array.isArray(window.MEDIDAS_PNEUS) ? window.MEDIDAS_PNEUS : [];
+  const faixa = (c, ano) => (c && c.faixas.find(x => ano >= x.de && ano <= x.ate)) || { medidas: [], conferir: [] };
+  const aConferir = (c, ano) => faixa(c, ano).conferir;   // achadas em só uma fonte (ver data/medidas-pneus.js)
+  const medidasDoCarro = (c, ano) => [...faixa(c, ano).medidas, ...aConferir(c, ano)];
+
+  let produtos = [], estado = 'carregando', limite = PAGINA;
+  let alvo = [];          // medidas buscadas, ex.: ['185/65 R15']
+  let quem = '';          // carro ou placa, vai na mensagem
+  const pedido = new Map();   // id -> { x, n }
+
+  /* ===== Medida ===== */
+  const DICA = 'A medida está gravada na lateral do pneu. Exemplo: 205/55 R16.';
+  const SEL = ['largura', 'perfil', 'aro'], CAMPO = ['l', 'p', 'a'], GRAV = ['g1', 'g2', 'g3'], EXEMPLO = [205, 55, 16];
+  const todas = () => unicos([...produtos.map(x => x.med).filter(Boolean).map(chave), ...CARROS.flatMap(c => c.faixas.flatMap(f => [...f.medidas, ...f.conferir]))]).map(lerMedida).filter(Boolean);
+  function montarMedida(vals = SEL.map(id => $(id).value)) {
+    let base = todas();
+    ['Largura', 'Altura', 'Aro'].forEach((rot, i) => {
+      opcoes($(SEL[i]), rot, unicos(base.map(m => m[CAMPO[i]])).sort((a, b) => a - b), vals[i]);
+      if ($(SEL[i]).value) base = base.filter(m => m[CAMPO[i]] === +$(SEL[i]).value);
+    });
+  }
+  function gravar(m) {   // escreve a medida na lateral do pneu
+    GRAV.forEach((id, i) => {
+      const v = m ? m[CAMPO[i]] : $(SEL[i]).value;
+      $(id).textContent = (i === 2 ? 'R' : '') + (v || EXEMPLO[i]);
+      $(id).classList.toggle('on', !!v);
+    });
+  }
+  SEL.forEach(id => $(id).addEventListener('change', () => {
+    montarMedida(); gravar();
+    const v = SEL.map(s => $(s).value);
+    quem = '';
+    buscar(v.every(Boolean) ? [`${v[0]}/${v[1]} R${v[2]}`] : []);
+  }));
+
+  /* ===== Carro ===== */
+  const carro = () => CARROS.find(c => c.marca === $('marca').value && c.modelo === $('modelo').value);
+  opcoes($('marca'), 'Marca', unicos(CARROS.map(c => c.marca)).sort((a, b) => a.localeCompare(b, 'pt')));
+  opcoes($('modelo'), 'Modelo', []); opcoes($('ano'), 'Ano', []);
+  $('marca').addEventListener('change', () => {
+    opcoes($('modelo'), 'Modelo', CARROS.filter(c => c.marca === $('marca').value).map(c => c.modelo).sort((a, b) => a.localeCompare(b, 'pt')));
+    opcoes($('ano'), 'Ano', []);
+    $('modelo').disabled = !$('marca').value; $('ano').disabled = true;
+    limparBusca();
+  });
+  $('modelo').addEventListener('change', () => {
+    const c = carro(), anos = c ? unicos(c.faixas.flatMap(f => Array.from({ length: f.ate - f.de + 1 }, (_, i) => f.de + i))).sort((a, b) => b - a) : [];
+    opcoes($('ano'), 'Ano', anos); $('ano').disabled = !c;
+    limparBusca();
+  });
+  $('ano').addEventListener('change', () => {
+    const c = carro(), ano = +$('ano').value;
+    if (!c || !ano) return limparBusca();
+    mostrarCarro(`${c.marca} ${c.modelo} ${ano}`, medidasDoCarro(c, ano), aConferir(c, ano));
+  });
+  function mostrarCarro(nome, meds, conferir) {
+    quem = nome;
+    if (!meds.length) return semMedida(`Ainda não temos a medida do ${nome} aqui.`);
+    $('aviso').textContent = meds.length > 1 ? `Medidas usadas no ${nome}. Escolha a que está gravada no seu pneu:` : `Medida do ${nome}:`;
+    $('opcoes').replaceChildren(...meds.map(m => {
+      const b = el('button', '', m + (conferir.includes(m) ? ' (a confirmar)' : '')); b.type = 'button'; b.setAttribute('aria-pressed', meds.length === 1);
+      b.onclick = () => { [...$('opcoes').children].forEach(o => o.setAttribute('aria-pressed', o === b)); gravar(lerMedida(m)); buscar([m]); };
+      return b;
+    }));
+    gravar(meds.length === 1 ? lerMedida(meds[0]) : null);
+    buscar(meds);
+  }
+  function semMedida(txt) {
+    const a = el('a', '', 'Mande a foto da lateral do pneu no WhatsApp');
+    a.href = wa(`Olá, Alemão! Quero ver pneus para ${quem || 'o meu carro'}. Vou mandar uma foto da lateral do pneu.`); a.target = '_blank'; a.rel = 'noopener';
+    $('aviso').replaceChildren(txt + ' ', a, ' e a equipe identifica para você.');
+    $('opcoes').replaceChildren(); gravar(); buscar([]);
+  }
+
+  /* ===== Placa (mesma consulta da página inicial) ===== */
+  const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
+  $('placa').addEventListener('input', () => { $('placa').value = $('placa').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); });
+  let consulta = 0;
+  $('f-placa').addEventListener('submit', async e => {
+    e.preventDefault();
+    const placa = $('placa').value;
+    limparBusca();
+    if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placa)) { $('aviso').textContent = 'Confira a placa. O formato é ABC1D23 ou ABC1234.'; $('placa').focus(); return; }
+    const vez = consulta;
+    $('aviso').textContent = 'Consultando a placa…';
+    let d = {};
+    try { d = await (await fetch('/api/placa', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ placa }) })).json(); } catch { /* segue pelo WhatsApp */ }
+    if (vez !== consulta) return;   // a pessoa já mudou a busca
+    quem = `o carro de placa ${placa}`;
+    if (d.status === 'nao_encontrada') return semMedida('Não encontramos essa placa.');
+    if (d.status !== 'ok') return semMedida('Não foi possível identificar o carro pela placa agora.');
+    const nomes = ` ${norm(d.modelo)} ${norm(d.versao)} `;
+    const c = CARROS.filter(x => x.marca === d.marca && nomes.includes(` ${norm(x.modelo)} `)).sort((a, b) => b.modelo.length - a.modelo.length)[0];
+    mostrarCarro([d.marca, d.modelo, d.ano].filter(Boolean).join(' '), medidasDoCarro(c, +d.ano), aConferir(c, +d.ano));
+  });
+
+  /* ===== Troca de modo ===== */
+  function limparBusca() { consulta++; quem = ''; $('aviso').textContent = $('f-medida').hidden ? '' : DICA; $('opcoes').replaceChildren(); gravar({}); buscar([]); }
+  document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('[data-modo]').forEach(o => { o.setAttribute('aria-pressed', o === b); $('f-' + o.dataset.modo).hidden = o !== b; });
+    $('f-medida').reset(); $('f-carro').reset(); $('f-placa').reset();
+    $('modelo').disabled = $('ano').disabled = true;
+    montarMedida(['', '', '']); limparBusca();
+  }));
+
+  /* ===== Lista ===== */
+  function buscar(meds) {
+    alvo = meds; limite = PAGINA; $('fabricante').value = '';
+    const url = new URL(location); meds.length === 1 ? url.searchParams.set('medida', meds[0].replace(/[/ ]R?/g, '-')) : url.searchParams.delete('medida');
+    history.replaceState(null, '', url);
+    if (meds.length === 1) window.apTrack?.('measure', meds[0]);
+    desenhar();
+  }
+  const situacao = x => !x.fresco ? ['Disponibilidade a confirmar', ''] : x.available ? ['Disponível', 'ok'] : ['Indisponível no momento', 'nao'];
+  function linha(x) {
+    const li = el('li', 'item');
+    if (/^https:\/\//.test(x.image_url || '')) { const i = el('img'); i.src = x.image_url; i.alt = ''; i.width = i.height = 76; i.loading = 'lazy'; li.append(i); }
+    const [txt, cls] = situacao(x), nome = el('p', 'nome'), preco = el('p', 'preco');
+    nome.append(el('b', '', x.brand || 'Pneu'), el('span', '', x.title));
+    if (x.fresco) preco.append(brl(x.price_cents), el('small', '', 'cada pneu')); else preco.append(el('small', '', 'Preço na confirmação'));
+    const b = el('button', 'bt am', pedido.has(x.id) ? 'No pedido' : 'Escolher'); b.type = 'button';
+    b.setAttribute('aria-label', `${b.textContent}: ${x.brand || ''} ${x.title} ${x.size_label || ''}`);
+    if (x.fresco && !x.available) b.disabled = b.hidden = true;
+    b.onclick = () => { if (!pedido.has(x.id)) pedido.set(x.id, { x, n: 4 }); desenhar(); abrir(); };
+    li.append(el('p', 'med', x.med ? chave(x.med) : x.size_label || 'Pneu'), preco, nome, el('p', 'disp ' + cls, txt), b);
+    return li;
+  }
+  function desenhar() {
+    let l = alvo.length ? produtos.filter(x => x.med && alvo.includes(chave(x.med))) : produtos;
+    const marcas = unicos(l.map(x => x.brand).filter(Boolean)).sort((a, b) => a.localeCompare(b, 'pt'));
+    opcoes($('fabricante'), 'Todas', marcas, $('fabricante').value); $('filtro').hidden = marcas.length < 2;
+    if ($('fabricante').value) l = l.filter(x => x.brand === $('fabricante').value);
+    const med = alvo.join(' ou '), n = l.length;
+    $('pneus').replaceChildren(...l.slice(0, limite).map(linha)); $('pneus').hidden = !n;
+    $('pneus').classList.toggle('fotos', !!$('pneus').querySelector('img'));
+    $('mais').hidden = n <= limite; $('vazio').hidden = !!n || estado === 'carregando';
+    $('res').textContent = estado === 'carregando' ? 'Carregando os pneus…'
+      : n ? `${n} ${n > 1 ? 'opções' : 'opção'}${med ? ' em ' + med : ' de pneu'}`
+      : med ? `Pneu ${med}` : 'Consulte seu pneu com a equipe';
+    if (!n && estado !== 'carregando') {
+      const a = el('a', 'bt vd', med ? 'Consultar esta medida no WhatsApp' : 'Consultar no WhatsApp');
+      a.href = wa(`Olá, Alemão! Quero preço e disponibilidade de pneus${med ? ' ' + med : ''}${quem ? ` para ${quem}` : ''}.`); a.target = '_blank'; a.rel = 'noopener';
+      $('vazio').replaceChildren(el('p', '', med ? 'Esta medida não aparece no catálogo online agora. A equipe confere na loja e responde com preço e marcas.'
+        : 'A lista online está em atualização. Escolha a medida ou o carro acima, e a equipe responde com preço e marcas.'), a);
+    }
+  }
+  $('fabricante').addEventListener('change', () => { limite = PAGINA; desenhar(); });
+  $('mais').addEventListener('click', () => { limite += PAGINA; desenhar(); });
+
+  /* ===== Pedido ===== */
+  $('comboNome').textContent = COMBO.nome;
+  $('comboTxt').textContent = `Inclui ${COMBO.itens}. ${COMBO.precoCentavos ? `${brl(COMBO.precoCentavos)} comprando pelo site.` : 'Valor na confirmação.'}`;
+  function atualizarPedido() {
+    const l = [...pedido.values()], n = l.reduce((s, i) => s + i.n, 0), combo = $('combo').checked;
+    $('barra').hidden = !n; $('barraTxt').textContent = `${n} ${n > 1 ? 'pneus' : 'pneu'} no pedido`;
+    if (!n) { if ($('pedido').open) $('pedido').close(); return; }
+    $('itens').replaceChildren(...l.map(i => {
+      const li = el('li'), t = el('span'), q = el('span', 'qt');
+      t.append(el('b', '', `${i.x.brand || ''} ${i.x.med ? chave(i.x.med) : i.x.size_label || ''}`.trim()), el('small', '', i.x.title), el('small', '', i.x.fresco ? `${brl(i.x.price_cents)} cada` : 'Preço na confirmação'));
+      const bt = (s, d, r) => { const b = el('button', '', s); b.type = 'button'; b.dataset.k = i.x.id + d; b.setAttribute('aria-label', `${r}: ${i.x.title}`);
+        b.onclick = () => { i.n = Math.min(20, i.n + d); if (i.n < 1) pedido.delete(i.x.id); atualizarPedido(); desenhar(); document.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); }; return b; };
+      const qtd = el('span', '', i.n); qtd.setAttribute('aria-live', 'polite');
+      q.append(bt('−', -1, 'Diminuir'), qtd, bt('+', 1, 'Aumentar')); li.append(t, q); return li;
+    }));
+    const certo = l.every(i => i.x.fresco), pneus = l.reduce((s, i) => s + i.n * i.x.price_cents, 0);
+    const soma = pneus + (combo && COMBO.precoCentavos || 0), parcial = combo && !COMBO.precoCentavos;
+    $('totalRot').textContent = parcial && certo ? 'Pneus (combo a confirmar)' : 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
+    $('enviar').href = wa(['Olá, Alemão! Quero fazer este pedido pelo site:',
+      ...l.map(i => `• ${i.n}x ${i.x.brand || ''} ${i.x.title}${i.x.size_label && !i.x.title.includes(i.x.size_label) ? ` ${i.x.size_label}` : ''}${i.x.fresco ? ` (${brl(i.x.price_cents)} cada)` : ''}`),
+      ...(combo ? [`• ${COMBO.nome}: ${COMBO.itens}${COMBO.precoCentavos ? ` (${brl(COMBO.precoCentavos)})` : ''}`] : []),
+      ...(certo ? [`${parcial ? 'Total dos pneus' : 'Total'}: ${brl(soma)}`] : []),
+      ...(quem ? [`Para: ${quem}`] : []), 'Retirada na loja. Podem confirmar o estoque?'].join('\n'));
+  }
+  function abrir() { atualizarPedido(); if (!$('pedido').open) $('pedido').showModal(); }
+  $('barra').addEventListener('click', abrir);
+  $('combo').addEventListener('change', atualizarPedido);
+  $('fechar').addEventListener('click', () => $('pedido').close());
+  $('pedido').addEventListener('click', e => { if (e.target === $('pedido')) $('pedido').close(); });
+
+  /* ===== Início ===== */
+  const inicial = lerMedida((new URLSearchParams(location.search).get('medida') || '').replace(/^(\d{3})-(\d{2})-(\d{2})$/, '$1/$2 R$3'));
+  montarMedida(); gravar(); $('aviso').textContent = DICA;
+  if (inicial) alvo = [chave(inicial)];
+  desenhar();
+  (async () => {
+    try {
+      const r = await fetch(`${API}?select=id,title,brand,size_label,image_url,price_cents,available,synced_at&kind=eq.product&published=eq.true&order=available.desc,title&limit=1000`, { headers: { apikey: CHAVE } });
+      if (!r.ok) throw 0;
+      produtos = (await r.json()).map(x => ({ ...x, med: lerMedida(x.size_label) || lerMedida(x.title), fresco: Date.now() - Date.parse(x.synced_at) < VALIDADE }));
+    } catch { /* sem lista: a página orienta para o WhatsApp */ }
+    estado = 'pronto';
+    montarMedida(inicial && !SEL.some(s => $(s).value) ? [inicial.l, inicial.p, inicial.a] : undefined);
+    if (inicial && alvo[0] === chave(inicial)) gravar(inicial);
+    desenhar();
+  })();
+})();

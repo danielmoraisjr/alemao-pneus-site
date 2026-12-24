@@ -2,7 +2,7 @@
 (() => {
   /* ===== Fácil de editar ===== */
   const WHATSAPP = '5514997987912';
-  // Combo oferecido a quem escolhe pneus. precoCentavos: valor do combo pelo site (ex.: 14000 = R$ 140,00).
+  // Combo oferecido a quem escolhe pneus. precoCentavos: valor em centavos, só quando a loja definir.
   // Enquanto for null, o site mostra "valor na confirmação" e não soma nada ao total.
   const COMBO = { nome: 'Combo de serviços', itens: 'alinhamento, balanceamento e bicos novos', precoCentavos: null };
 
@@ -100,13 +100,20 @@
 
   /* ===== Placa (mesma consulta da página inicial) ===== */
   const norm = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9]+/g, ' ').trim();
-  $('placa').addEventListener('input', () => { $('placa').value = $('placa').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7); });
-  let consulta = 0;
+  const PLACA = /^[A-Z]{3}\d[A-Z0-9]\d{2}$/;
+  let consulta = 0, ultima = '';
+  $('placa').addEventListener('input', () => {
+    const v = $('placa').value = $('placa').value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 7);
+    if (PLACA.test(v) && v !== ultima) $('f-placa').requestSubmit();   // placa completa: busca sozinho
+    else if (v.length < 7) ultima = '';
+  });
   $('f-placa').addEventListener('submit', async e => {
     e.preventDefault();
     const placa = $('placa').value;
+    if (placa && placa === ultima) return;   // mesma placa: não consulta de novo
     limparBusca();
-    if (!/^[A-Z]{3}\d[A-Z0-9]\d{2}$/.test(placa)) { $('aviso').textContent = 'Confira a placa. O formato é ABC1D23 ou ABC1234.'; $('placa').focus(); return; }
+    if (!PLACA.test(placa)) { $('aviso').textContent = 'Confira a placa. O formato é ABC1D23 ou ABC1234.'; $('placa').focus(); return; }
+    ultima = placa;
     const vez = consulta;
     $('aviso').textContent = 'Consultando a placa…';
     let d = {};
@@ -124,7 +131,7 @@
   function limparBusca() { consulta++; quem = ''; $('aviso').textContent = $('f-medida').hidden ? '' : DICA; $('opcoes').replaceChildren(); gravar({}); buscar([]); }
   document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('[data-modo]').forEach(o => { o.setAttribute('aria-pressed', o === b); $('f-' + o.dataset.modo).hidden = o !== b; });
-    $('f-medida').reset(); $('f-carro').reset(); $('f-placa').reset();
+    ultima = ''; $('f-medida').reset(); $('f-carro').reset(); $('f-placa').reset();
     $('modelo').disabled = $('ano').disabled = true;
     montarMedida(['', '', '']); limparBusca();
   }));

@@ -121,9 +121,9 @@
      No celular o risco passa entre a marca (em cima) e o texto (embaixo). */
   .hero-azul { display: none; }
   .hero-marca { position: relative; }
-  .hero-marca::before, .hero-marca::after { content: ""; position: absolute; z-index: -1; top: calc(100% + 14px); left: -28px; width: calc(100vw + 28px); height: 1600px; background: var(--yellow); clip-path: polygon(0 34px, 100% 0, 100% 100%, 0 100%); }
+  .hero-marca::before, .hero-marca::after { content: ""; position: absolute; z-index: -1; top: calc(100% + 14px); left: -28px; width: calc(100vw + 28px); height: 1600px; background: var(--yellow); clip-path: polygon(0 clamp(62px, 13vw, 110px), 100% 0, 100% 100%, 0 100%); }
   .hero-marca::after { margin-top: 9px; background: var(--az1); }
-  .hero-marca { display: grid; justify-items: center; margin-bottom: 78px; }
+  .hero-marca { display: grid; justify-items: center; margin-bottom: calc(44px + clamp(62px, 13vw, 110px)); }
   .hero-marca img { width: 210px; height: auto; filter: drop-shadow(0 14px 18px #020d1c80); }
   .hero-marca p { margin-top: 8px; text-align: center; font-family: var(--display); line-height: 1; }
   .hero-marca b { display: block; white-space: nowrap; font-weight: 900; font-style: italic; font-size: clamp(2.3rem, 11vw, 3.4rem); letter-spacing: -.005em; text-shadow: 0 3px 0 #020f24; }
@@ -138,8 +138,8 @@
   @media (min-width: 1100px) {
     .hero .wrap { padding-top: 130px; padding-bottom: 176px; }
     .hero-marca::before, .hero-marca::after { display: none; }
-    .hero-azul { display: block; position: absolute; inset: 0; background: var(--yellow); clip-path: polygon(0 0, calc(50% + 146px) 0, calc(50% + 60px) 100%, 0 100%); }
-    .hero-azul::after { content: ""; position: absolute; inset: 0; background: var(--az1); clip-path: polygon(0 0, calc(50% + 130px) 0, calc(50% + 44px) 100%, 0 100%); }
+    .hero-azul { display: block; position: absolute; inset: 0; background: var(--yellow); clip-path: polygon(0 0, calc(50% + 239px) 0, calc(50% + 14px) 100%, 0 100%); }
+    .hero-azul::after { content: ""; position: absolute; inset: 0; background: var(--az1); clip-path: polygon(0 0, calc(50% + 222px) 0, calc(50% - 3px) 100%, 0 100%); }
     .hero-marca { position: absolute; top: 22px; right: 28px; width: 38%; margin: 0; }
     .hero-marca img { width: min(100%, 430px); }
     .hero-marca p { margin-top: 0; }

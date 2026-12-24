@@ -41,6 +41,12 @@
   ],
   "redirects": [
     {
+      "source": "/catalogo/:path*",
+      "has": [{ "type": "host", "value": "(www\\.)?alemaopneusbotucatu\\.com\\.br" }],
+      "destination": "/",
+      "permanent": false
+    },
+    {
       "source": "/cliente/:path*",
       "destination": "/",
       "permanent": false

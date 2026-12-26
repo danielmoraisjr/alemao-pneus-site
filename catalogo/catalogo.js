@@ -2,9 +2,9 @@
 (() => {
   /* ===== Fácil de editar ===== */
   const WHATSAPP = '5514997987912';
-  // Combo oferecido a quem escolhe pneus. precoCentavos: valor em centavos, só quando a loja definir.
-  // Enquanto for null, o site mostra "valor na confirmação" e não soma nada ao total.
-  const COMBO = { nome: 'Combo de serviços', itens: 'alinhamento, balanceamento e bicos novos', precoCentavos: null };
+  // Combo oferecido a quem escolhe pneus (valores aprovados pela loja em 25/12/2026, em centavos).
+  const COMBO = { nome: 'Combo na troca dos pneus', itens: 'alinhamento, balanceamento das 4 rodas e troca dos bicos',
+    linhas: [{ nome: 'Linha passeio', precoCentavos: 18000 }, { nome: 'Linha SUV', precoCentavos: 25000 }] };
 
   /* ===== Fonte dos produtos: painel (Supabase). A chave é pública, só lê o que está publicado. ===== */
   const API = 'https://uhcetfgjexrbobpacloj.supabase.co/rest/v1/catalog_items';
@@ -182,9 +182,10 @@
 
   /* ===== Pedido ===== */
   $('comboNome').textContent = COMBO.nome;
-  $('comboTxt').textContent = `Inclui ${COMBO.itens}. ${COMBO.precoCentavos ? `${brl(COMBO.precoCentavos)} comprando pelo site.` : 'Valor na confirmação.'}`;
+  $('comboTxt').textContent = `Inclui ${COMBO.itens}. Montagem grátis nos pneus comprados na loja.`;
+  $('combo').append(new Option('Sem combo', ''), ...COMBO.linhas.map((l, i) => new Option(`${l.nome}: ${brl(l.precoCentavos)}`, i)));
   function atualizarPedido() {
-    const l = [...pedido.values()], n = l.reduce((s, i) => s + i.n, 0), combo = $('combo').checked;
+    const l = [...pedido.values()], n = l.reduce((s, i) => s + i.n, 0), combo = COMBO.linhas[$('combo').value];
     $('barra').hidden = !n; $('barraTxt').textContent = `${n} ${n > 1 ? 'pneus' : 'pneu'} no pedido`;
     if (!n) { if ($('pedido').open) $('pedido').close(); return; }
     $('itens').replaceChildren(...l.map(i => {
@@ -196,12 +197,12 @@
       q.append(bt('−', -1, 'Diminuir'), qtd, bt('+', 1, 'Aumentar')); li.append(t, q); return li;
     }));
     const certo = l.every(i => i.x.fresco), pneus = l.reduce((s, i) => s + i.n * i.x.price_cents, 0);
-    const soma = pneus + (combo && COMBO.precoCentavos || 0), parcial = combo && !COMBO.precoCentavos;
-    $('totalRot').textContent = parcial && certo ? 'Pneus (combo a confirmar)' : 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
+    const soma = pneus + (combo ? combo.precoCentavos : 0);
+    $('totalRot').textContent = 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
     $('enviar').href = wa(['Olá, Alemão! Quero fazer este pedido pelo site:',
       ...l.map(i => `• ${i.n}x ${i.x.brand || ''} ${i.x.title}${i.x.size_label && !i.x.title.includes(i.x.size_label) ? ` ${i.x.size_label}` : ''}${i.x.fresco ? ` (${brl(i.x.price_cents)} cada)` : ''}`),
-      ...(combo ? [`• ${COMBO.nome}: ${COMBO.itens}${COMBO.precoCentavos ? ` (${brl(COMBO.precoCentavos)})` : ''}`] : []),
-      ...(certo ? [`${parcial ? 'Total dos pneus' : 'Total'}: ${brl(soma)}`] : []),
+      ...(combo ? [`• ${COMBO.nome}, ${combo.nome.toLowerCase().replace('suv', 'SUV')}: ${COMBO.itens} (${brl(combo.precoCentavos)})`] : []),
+      ...(certo ? [`Total: ${brl(soma)}`] : []),
       ...(quem ? [`Para: ${quem}`] : []), 'Retirada na loja. Podem confirmar o estoque?'].join('\n'));
   }
   function abrir() { atualizarPedido(); if (!$('pedido').open) $('pedido').showModal(); }

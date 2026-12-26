@@ -98,8 +98,8 @@ button { cursor: pointer; }
 .qt { display: flex; align-items: center; flex: none; }
 .qt button { width: 44px; height: 44px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; font-size: 1.2rem; }
 .qt span { min-width: 36px; text-align: center; font-weight: 700; }
-.combo { display: flex; gap: 12px; margin: 16px 0; padding: 14px; border-radius: 12px; background: #fff4d6; cursor: pointer; line-height: 1.35; }
-.combo input { flex: none; width: 24px; height: 24px; accent-color: var(--navy-900); }
+.combo { display: grid; gap: 10px; margin: 16px 0; padding: 14px; border-radius: 12px; background: #fff4d6; line-height: 1.35; }
+.combo select { width: 100%; min-height: 48px; padding: 0 12px; border: 2px solid var(--navy-900); border-radius: 10px; background: #fff; font: inherit; font-weight: 700; }
 .combo small { display: block; margin-top: 2px; font-size: .92rem; }
 .total { display: flex; justify-content: space-between; align-items: baseline; font-weight: 700; }
 .total b { font: 800 1.6rem var(--display); color: var(--navy-900); }

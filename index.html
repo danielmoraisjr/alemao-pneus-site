@@ -604,8 +604,12 @@
   .hist-box.on { grid-template-rows: 1fr; }
   .hist-clip { overflow: hidden; min-height: 0; }
   .hist-in { display: grid; gap: 34px; padding-top: 48px; padding-bottom: 56px; }
-  .hist-logo img { width: min(230px, 62vw); height: auto; }
-  .hist-logo figcaption { margin-top: 18px; max-width: 34ch; color: var(--muted-dark); }
+  .hist-foto { background: #fff; padding: 12px 12px 0; }
+  .hist-foto img { width: 100%; height: auto; }
+  .hist-foto figcaption { padding: 11px 2px 13px; color: var(--navy-950); font-weight: 600; line-height: 1.3; }
+  .hist-logo { display: flex; align-items: center; gap: 18px; margin-top: 26px; }
+  .hist-logo img { flex: none; width: 84px; height: auto; }
+  .hist-logo figcaption { max-width: 38ch; color: var(--muted-dark); }
   .hist-lead { font-family: var(--display); font-weight: 700; font-size: clamp(1.4rem, 3.4vw, 2rem); line-height: 1.2; text-wrap: balance; }
   .hist-txt p:not(.hist-lead) { margin-top: 16px; color: #d3deeb; font-size: 1.08rem; line-height: 1.6; max-width: 64ch; }
   .valores { display: grid; gap: 40px; padding-top: 60px; padding-bottom: 68px; }
@@ -619,7 +623,7 @@
   /* O traço de cada valor corre como marca de pneu, um depois do outro */
   .valores.espera dl > div::before { transform: scaleX(0); }
   .valores.vai dl > div::before { transform: none; transition: transform .9s var(--ease) calc(var(--i) * .13s); }
-  @media (min-width: 900px) { .hist-in { grid-template-columns: 300px 1fr; gap: 72px; } .hist-logo img { width: 300px; } .valores { grid-template-columns: 1fr 1.15fr; gap: 80px; } }
+  @media (min-width: 900px) { .hist-in { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 64px; } .valores { grid-template-columns: 1fr 1.15fr; gap: 80px; } }
   /* ===== Avaliações ===== */
   .reviews { background: #fff; }
   .quotes { display: grid; gap: 26px; }
@@ -751,6 +755,7 @@
       <button data-go="sobre">Sobre nós</button>
       <button data-go="avaliacoes">Avaliações</button>
       <button data-go="contato">Contato</button>
+      <a href="/catalogo/">Catálogo</a>
     </nav>
     <a class="btn btn-y wa-link" data-msg="Olá, Alemão! Vim pelo site e gostaria de atendimento." href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>
@@ -963,10 +968,16 @@
   </button></h2>
   <div class="hist-box" id="histBox" inert>
     <div class="hist-clip"><div class="wrap hist-in">
-      <figure class="hist-logo">
-        <img src="/assets/optimized/v1-45.webp" width="904" height="856" alt="Logo da Alemão Pneus, com o rosto do fundador" loading="lazy" decoding="async">
-        <figcaption>A logo da loja é inspirada na imagem do fundador, o Alemão, como uma homenagem a quem começou tudo.</figcaption>
-      </figure>
+      <div>
+        <figure class="hist-foto">
+          <img src="/assets/optimized/v1-46.webp" width="640" height="392" alt="Foto antiga da rua da Borracharia São Cristóvão, em Botucatu, com um caminhão e um carro estacionados em frente aos casarões" loading="lazy" decoding="async">
+          <figcaption>Borracharia São Cristóvão, em Botucatu</figcaption>
+        </figure>
+        <figure class="hist-logo">
+          <img src="/assets/optimized/v1-8.webp" width="452" height="428" alt="Logo da Alemão Pneus, com o rosto do fundador" loading="lazy" decoding="async">
+          <figcaption>A logo da loja é inspirada na imagem do fundador, o Alemão, como uma homenagem a quem começou tudo.</figcaption>
+        </figure>
+      </div>
       <div class="hist-txt">
         <p class="hist-lead">O Alemão Pneus nasceu no início dos anos 1980, fundado pelo Alemão, pai do atual dono, Thieghi Bassetto.</p>
         <p>Começou como uma pequena borracharia na Avenida Marechal Floriano Peixoto, no coração de Botucatu, onde o trabalho era feito na calçada, com ferramenta simples e muita disposição. Foi assim, atendendo um cliente de cada vez e fazendo cada serviço como se fosse para a própria família, que a borracharia ganhou a confiança da cidade.</p>

@@ -10,6 +10,9 @@
   const API = 'https://uhcetfgjexrbobpacloj.supabase.co/rest/v1/catalog_items';
   const CHAVE = 'sb_publishable_3Ezxb6N8FpIRHeP9GXOLfw_Rfgfiq3L';
   const VALIDADE = 30 * 60 * 1000;   // sem sincronizar há mais que isso, estoque e preço viram "a confirmar"
+  // Tabela usada enquanto o painel estiver vazio (cópia do Master). Quando o painel receber os pneus, vale o painel.
+  const TABELA = '/data/pneus.json';
+  const VALE_TABELA = 30 * 24 * 60 * 60 * 1000;   // preço com mais de 30 dias deixa de aparecer
   const PAGINA = 24;
 
   const $ = id => document.getElementById(id);
@@ -144,13 +147,18 @@
     if (meds.length === 1) window.apTrack?.('measure', meds[0]);
     desenhar();
   }
+  const dia = x => new Date(x.synced_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+  // "PNEU 195/50 R15 DUNLOP DIREZZA DZ102 82V" vira "DIREZZA DZ102 82V": medida e marca já aparecem ao lado
+  const modelo = x => [/^PNEU\s+/i, x.size_label, x.brand].reduce((t, r) => r ? t.replace(r, '') : t, x.title).replace(/\s+/g, ' ').trim() || x.title;
   const situacao = x => !x.fresco ? ['Disponibilidade a confirmar', ''] : x.available ? ['Disponível', 'ok'] : ['Indisponível no momento', 'nao'];
   function linha(x) {
     const li = el('li', 'item');
-    if (/^https:\/\//.test(x.image_url || '')) { const i = el('img'); i.src = x.image_url; i.alt = ''; i.width = i.height = 76; i.loading = 'lazy'; li.append(i); }
+    const src = /^https:\/\//.test(x.image_url || '') ? x.image_url : window.fotoDoPneu?.(x.title, x.size_label);
+    if (src) { const i = el('img'); i.src = src; i.alt = `Pneu ${x.brand || ''} ${modelo(x)}`; i.width = i.height = 320; i.loading = 'lazy'; i.decoding = 'async'; li.append(i); }
+    else li.append(el('span', 'sem-foto', 'Foto em breve'));
     const [txt, cls] = situacao(x), nome = el('p', 'nome'), preco = el('p', 'preco');
-    nome.append(el('b', '', x.brand || 'Pneu'), el('span', '', x.title));
-    if (x.fresco) preco.append(brl(x.price_cents), el('small', '', 'cada pneu')); else preco.append(el('small', '', 'Preço na confirmação'));
+    nome.append(el('b', '', x.brand || 'Pneu'), el('span', '', modelo(x)));
+    if (x.temPreco) preco.append(brl(x.price_cents), el('small', '', x.fresco ? 'cada pneu' : `tabela de ${dia(x)}`)); else preco.append(el('small', '', 'Preço na confirmação'));
     const b = el('button', 'bt am', pedido.has(x.id) ? 'No pedido' : 'Escolher'); b.type = 'button';
     b.setAttribute('aria-label', `${b.textContent}: ${x.brand || ''} ${x.title} ${x.size_label || ''}`);
     if (x.fresco && !x.available) b.disabled = b.hidden = true;
@@ -165,7 +173,6 @@
     if ($('fabricante').value) l = l.filter(x => x.brand === $('fabricante').value);
     const med = alvo.join(' ou '), n = l.length;
     $('pneus').replaceChildren(...l.slice(0, limite).map(linha)); $('pneus').hidden = !n;
-    $('pneus').classList.toggle('fotos', !!$('pneus').querySelector('img'));
     $('mais').hidden = n <= limite; $('vazio').hidden = !!n || estado === 'carregando';
     $('res').textContent = estado === 'carregando' ? 'Carregando os pneus…'
       : n ? `${n} ${n > 1 ? 'opções' : 'opção'}${med ? ' em ' + med : ' de pneu'}`
@@ -190,19 +197,19 @@
     if (!n) { if ($('pedido').open) $('pedido').close(); return; }
     $('itens').replaceChildren(...l.map(i => {
       const li = el('li'), t = el('span'), q = el('span', 'qt');
-      t.append(el('b', '', `${i.x.brand || ''} ${i.x.med ? chave(i.x.med) : i.x.size_label || ''}`.trim()), el('small', '', i.x.title), el('small', '', i.x.fresco ? `${brl(i.x.price_cents)} cada` : 'Preço na confirmação'));
+      t.append(el('b', '', `${i.x.brand || ''} ${i.x.med ? chave(i.x.med) : i.x.size_label || ''}`.trim()), el('small', '', i.x.title), el('small', '', i.x.temPreco ? `${brl(i.x.price_cents)} cada` : 'Preço na confirmação'));
       const bt = (s, d, r) => { const b = el('button', '', s); b.type = 'button'; b.dataset.k = i.x.id + d; b.setAttribute('aria-label', `${r}: ${i.x.title}`);
         b.onclick = () => { i.n = Math.min(20, i.n + d); if (i.n < 1) pedido.delete(i.x.id); atualizarPedido(); desenhar(); document.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); }; return b; };
       const qtd = el('span', '', i.n); qtd.setAttribute('aria-live', 'polite');
       q.append(bt('−', -1, 'Diminuir'), qtd, bt('+', 1, 'Aumentar')); li.append(t, q); return li;
     }));
-    const certo = l.every(i => i.x.fresco), pneus = l.reduce((s, i) => s + i.n * i.x.price_cents, 0);
+    const certo = l.every(i => i.x.temPreco), tabela = l.find(i => i.x.temPreco && !i.x.fresco), pneus = l.reduce((s, i) => s + i.n * i.x.price_cents, 0);
     const soma = pneus + (combo ? combo.precoCentavos : 0);
-    $('totalRot').textContent = 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
+    $('totalRot').textContent = certo && tabela ? `Total pela tabela de ${dia(tabela.x)}` : 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
     $('enviar').href = wa(['Olá, Alemão! Quero fazer este pedido pelo site:',
-      ...l.map(i => `• ${i.n}x ${i.x.brand || ''} ${i.x.title}${i.x.size_label && !i.x.title.includes(i.x.size_label) ? ` ${i.x.size_label}` : ''}${i.x.fresco ? ` (${brl(i.x.price_cents)} cada)` : ''}`),
+      ...l.map(i => `• ${i.n}x ${i.x.brand || ''} ${i.x.title}${i.x.size_label && !i.x.title.includes(i.x.size_label) ? ` ${i.x.size_label}` : ''}${i.x.temPreco ? ` (${brl(i.x.price_cents)} cada)` : ''}`),
       ...(combo ? [`• ${COMBO.nome}, ${combo.nome.toLowerCase().replace('suv', 'SUV')}: ${COMBO.itens} (${brl(combo.precoCentavos)})`] : []),
-      ...(certo ? [`Total: ${brl(soma)}`] : []),
+      ...(certo ? [`Total${tabela ? ` pela tabela de ${dia(tabela.x)}` : ''}: ${brl(soma)}`] : []),
       ...(quem ? [`Para: ${quem}`] : []), 'Retirada na loja. Podem confirmar o estoque?'].join('\n'));
   }
   function abrir() { atualizarPedido(); if (!$('pedido').open) $('pedido').showModal(); }
@@ -217,11 +224,18 @@
   if (inicial) alvo = [chave(inicial)];
   desenhar();
   (async () => {
+    let lista = [];
     try {
-      const r = await fetch(`${API}?select=id,title,brand,size_label,image_url,price_cents,available,synced_at&kind=eq.product&published=eq.true&order=available.desc,title&limit=1000`, { headers: { apikey: CHAVE } });
-      if (!r.ok) throw 0;
-      produtos = (await r.json()).map(x => ({ ...x, med: lerMedida(x.size_label) || lerMedida(x.title), fresco: Date.now() - Date.parse(x.synced_at) < VALIDADE }));
+      const r = await fetch(`${API}?select=id,title,brand,size_label,image_url,price_cents,available,synced_at&kind=eq.product&published=eq.true&order=title&limit=1000`, { headers: { apikey: CHAVE }, signal: AbortSignal.timeout(8000) });
+      if (r.ok) lista = await r.json();
+    } catch { /* painel fora do ar: usa a tabela */ }
+    try {
+      if (!lista.length) { const t = await (await fetch(TABELA)).json(); lista = t.produtos.map(x => ({ ...x, synced_at: t.gerado_em })); }
     } catch { /* sem lista: a página orienta para o WhatsApp */ }
+    produtos = lista.map(x => {
+      const idade = Date.now() - Date.parse(x.synced_at);
+      return { ...x, med: lerMedida(x.size_label) || lerMedida(x.title), fresco: idade < VALIDADE, temPreco: idade < VALE_TABELA };
+    }).sort((a, b) => b.available - a.available || (a.med?.a || 99) - (b.med?.a || 99) || (a.med?.l || 0) - (b.med?.l || 0) || (a.med?.p || 0) - (b.med?.p || 0) || a.price_cents - b.price_cents);
     estado = 'pronto';
     montarMedida(inicial && !SEL.some(s => $(s).value) ? [inicial.l, inicial.p, inicial.a] : undefined);
     if (inicial && alvo[0] === chave(inicial)) gravar(inicial);

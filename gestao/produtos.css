@@ -6,6 +6,11 @@
 .est .it{white-space:normal;min-width:220px}
 .est .it b{display:block;color:#fff;font-size:16px}
 .est .it small{color:var(--muted)}
+.est .ft{width:84px}
+.est .ft img{display:block;width:60px;height:60px;object-fit:contain;background:#fff;border-radius:6px}
+.demo{padding-top:18px;border-top:1px solid var(--line)}
+.demo p{margin:0}
+#login .demo button{margin-top:12px}
 .est .pr{font-weight:750;font-size:16px;font-variant-numeric:tabular-nums}
 .sw{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0;background:none;color:var(--muted);font-weight:600}
 .sw i{width:40px;height:23px;border-radius:12px;background:#33435a;position:relative;transition:background .18s}
@@ -34,11 +39,13 @@ dialog small{display:block;margin-top:5px}
 @media(max-width:700px){
   .est-tools{grid-template-columns:1fr}
   .est thead{display:none}
-  .est tr{display:grid;grid-template-columns:1fr auto;gap:2px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
+  .est tr{display:grid;grid-template-columns:60px 1fr auto;gap:2px 14px;padding:14px 0;border-bottom:1px solid var(--line)}
   .est td{border:0;padding:0}
   .est .it{min-width:0}
-  .est .pr{text-align:right}
-  .est .ed{text-align:right;align-self:center;grid-column:2;grid-row:2/4}
+  .est .ft{width:60px;grid-row:1/4}
+  .est td:not(.ft,.vazio){grid-column:2}
+  .est td.pr:not(.ft,.vazio){text-align:right;grid-column:3;grid-row:1}
+  .est td.ed:not(.ft,.vazio){text-align:right;align-self:center;grid-column:3;grid-row:2/4}
   .est .vazio{grid-column:1/-1}
   .acoes button{flex:1 1 100%;margin:0}
 }

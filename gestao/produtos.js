@@ -81,12 +81,14 @@
       const disp = node('td'), pub = node('td');
       disp.append(chave(i, 'available', 'Disponível', !daLoja(i)));
       pub.append(chave(i, 'published', 'No site', false));
-      tr.append(it, node('td', money(i.price_cents), 'pr'), disp, pub, ed);
+      const ft = node('td', undefined, 'ft'), src = i.image_url || fotoDoPneu(i.title, i.size_label);
+      if (src) { const im = node('img'); im.src = src; im.alt = ''; im.width = im.height = 60; im.loading = 'lazy'; ft.append(im); }
+      tr.append(ft, it, node('td', money(i.price_cents), 'pr'), disp, pub, ed);
       return tr;
     }));
     if (!lista.length) {
       const tr = node('tr'), td = node('td', catalog.length ? 'Nada encontrado com essa busca.' : 'Nenhum item ainda. Toque em "Adicionar item" para começar.', 'vazio muted');
-      td.colSpan = 5; tr.append(td); $('catalog').append(tr);
+      td.colSpan = 6; tr.append(td); $('catalog').append(tr);
     }
     $('estmais').hidden = lista.length <= limite;
   };

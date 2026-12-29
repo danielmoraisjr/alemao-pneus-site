@@ -30,8 +30,11 @@ button { cursor: pointer; }
 .modos button { padding: 10px 2px; min-height: 46px; margin-bottom: -1px; border: 0; border-bottom: 3px solid transparent; background: none; color: #b8c6d8; font-weight: 700; font-size: 1.08rem; }
 .modos button[aria-pressed=true] { color: #fff; border-color: var(--yellow); }
 .linha { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.linha label, #filtro { display: grid; gap: 6px; font-weight: 700; font-size: .92rem; }
-#f-carro label:last-child { grid-column: 1 / -1; }
+.linha label, .filtros label { display: grid; gap: 6px; font-weight: 700; font-size: .92rem; }
+#f-carro label:last-child, #f-carro .bc, #f-carro .ou { grid-column: 1 / -1; }
+#f-carro .bc label { display: block; margin-bottom: 6px; }
+#f-carro .bc input { padding: 0 14px; font-family: inherit; font-size: 1.15rem; letter-spacing: 0; text-transform: none; }
+#f-carro .ou { margin: 4px 0 -2px; color: #b8c6d8; font-size: .92rem; font-weight: 600; }
 #f-carro { grid-template-columns: 1fr 1fr; }
 .linha.placa { grid-template-columns: 1fr auto; align-items: end; }
 .linha select, .linha input { width: 100%; min-width: 0; height: 58px; padding: 0 10px; border: 0; border-bottom: 4px solid var(--c, var(--yellow)); border-radius: 10px; background: #fff; color: var(--navy-900); font-weight: 700; font-size: 1.1rem; }
@@ -54,7 +57,12 @@ button { cursor: pointer; }
 .lista { padding-top: 40px; padding-bottom: 50px; }
 .lista-topo { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: 18px; }
 .lista h2 { font: 800 clamp(1.5rem, 4vw, 2.1rem)/1.1 var(--display); color: var(--navy-900); }
-#filtro select { height: 46px; padding: 0 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; }
+.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; margin-bottom: 20px; }
+.filtros .f-txt { grid-column: 1 / -1; }
+.filtros label:last-child { grid-column: 1 / -1; }
+.filtros input, .filtros select { width: 100%; min-width: 0; height: 52px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font-weight: 700; }
+.filtros input::placeholder { color: #66758a; font-weight: 500; }
+@media (min-width: 760px) { .filtros { grid-template-columns: 1fr 120px 190px 170px; } .filtros .f-txt, .filtros label:last-child { grid-column: auto; } }
 .pneus { list-style: none; background: #fff; border-radius: 14px; }
 .item { display: grid; grid-template-columns: 104px 1fr; gap: 5px 16px; align-items: center; padding: 18px 14px; border-bottom: 1px solid var(--line); }
 .item:last-child { border: 0; }

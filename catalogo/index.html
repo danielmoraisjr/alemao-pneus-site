@@ -16,6 +16,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M8 30Q30 10 50 8Q70 10 92 30V38Q90 70 50 96Q10 70 8 38Z' fill='%2306254a' stroke='%23ffb800' stroke-width='8'/%3E%3C/svg%3E">
 <link rel="preload" href="/assets/optimized/v1-4.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/catalogo/catalogo.css">
+<link rel="stylesheet" href="/assets/busca-carro.css">
 </head>
 <body>
 <header class="topo">
@@ -42,6 +43,8 @@
           <label style="--c:#34d27b">Aro<select id="aro"></select></label>
         </form>
         <form id="f-carro" class="linha" autocomplete="off" hidden>
+          <div class="bc"><label for="carro">Digite o seu carro</label><input id="carro" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ex.: Onix 2019"></div>
+          <p class="ou">ou escolha na lista</p>
           <label>Marca<select id="marca"></select></label>
           <label>Modelo<select id="modelo" disabled></select></label>
           <label>Ano<select id="ano" disabled></select></label>
@@ -74,8 +77,13 @@
   <section class="wrap lista" aria-labelledby="res">
     <div class="lista-topo">
       <h2 id="res" role="status">Carregando os pneus…</h2>
-      <label id="filtro" hidden>Marca do pneu<select id="fabricante"></select></label>
     </div>
+    <form class="filtros" id="filtros" role="search" autocomplete="off">
+      <label class="f-txt">Pesquisar no catálogo<input id="texto" type="search" enterkeyhint="search" spellcheck="false" placeholder="Marca, modelo ou medida"></label>
+      <label>Aro<select id="fAro"></select></label>
+      <label>Marca do pneu<select id="fabricante"></select></label>
+      <label>Ordem<select id="ordem"><option value="">Por aro</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label>
+    </form>
     <ul class="pneus" id="pneus"></ul>
     <button type="button" class="bt li" id="mais" hidden>Mostrar mais pneus</button>
     <div class="vazio" id="vazio" hidden></div>
@@ -96,6 +104,8 @@
 </dialog>
 
 <script src="/data/medidas-pneus.js"></script>
+<script src="/data/carros-extra.js"></script>
+<script src="/assets/busca-carro.js"></script>
 <script src="/data/fotos-pneus.js"></script>
 <script src="/catalogo/catalogo.js"></script>
 <script defer src="/assets/analytics-v3.js"></script>

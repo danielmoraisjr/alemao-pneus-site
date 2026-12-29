@@ -1,0 +1,10 @@
+/* Campo "digite o seu carro" (assets/busca-carro.js) */
+.bc { position: relative; }
+.bc-lista { position: absolute; z-index: 30; top: calc(100% + 6px); left: 0; right: 0; max-height: 296px; margin: 0; padding: 6px; overflow-y: auto; overscroll-behavior: contain; list-style: none; border-radius: 10px; background: #fff; color: #041a33; box-shadow: 0 20px 44px -14px #041a3399, 0 0 0 1px #d3dbe6; }
+.bc-lista[hidden] { display: none; }
+.bc-lista li { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 12px; border-radius: 7px; cursor: pointer; }
+.bc-lista li + li { margin-top: 1px; }
+.bc-lista b { font-size: 1rem; font-weight: 700; }
+.bc-lista small { color: #52627a; font-size: .86rem; font-weight: 600; }
+.bc-lista li:hover, .bc-lista li[aria-selected=true] { background: #ffefc4; }
+.bc-lista .nada { cursor: default; background: none; font-weight: 600; font-size: .95rem; }

@@ -96,6 +96,16 @@
     .bar.open nav { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; padding: 8px 16px 18px; background: var(--navy-950); border-bottom: 3px solid var(--yellow); box-shadow: 0 20px 40px -20px #000; }
     .bar.open nav button, .bar.open nav a { text-align: left; padding: 14px 8px; font-size: 1.08rem; border-bottom: 1px solid var(--line-dark); }
     .bar.open nav button::after, .bar.open nav a::after { display: none; }
+    /* menu aberto: rola se não couber e a barra de baixo sai da frente */
+    .bar.open nav { max-height: calc(100dvh - 100%); overflow-y: auto; overscroll-behavior: contain; }
+    .bar.open nav .n-cat { display: flex; justify-content: space-between; margin: 8px 0; padding: 14px 16px; border: 0; border-radius: 10px; background: var(--yellow); color: var(--navy-950); font-weight: 800; }
+    .bar.open nav .n-cat::before { content: "Ver pneus e preços"; order: 1; font-size: .86rem; font-weight: 700; align-self: center; }
+    body:has(.bar.open) .dock { display: none; }
+  }
+  @media (min-width: 1100px) {
+    .bar nav .n-cat { margin: 0 4px; padding: 6px 12px; border: 1.5px solid var(--yellow); border-radius: 8px; color: var(--yellow); font-weight: 700; transition: background .2s var(--ease), color .2s var(--ease); }
+    .bar nav .n-cat::after { display: none; }
+    .bar nav .n-cat:hover { background: var(--yellow); color: var(--navy-950); }
   }
   @media (min-width: 1100px) { .bar nav { display: flex; align-items: center; } .bar .btn { margin-left: 12px; } .menu-btn { display: none; } }
 
@@ -195,6 +205,8 @@
   /* ===== Atalhos ===== */
   .quick { position: relative; z-index: 3; margin-top: -64px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   @media (min-width: 900px) { .quick { grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: -80px; } }
+  .quick > * { min-width: 0; }
+  @media (max-width: 359px) { .quick .qcard { padding: 14px 10px; gap: 8px; } .quick .qcard svg { width: 30px; height: 30px; } .quick .qcard b { font-size: .98rem; overflow-wrap: anywhere; } }
   .qcard { display: flex; align-items: center; gap: 12px; padding: 16px 14px; min-height: 96px; border-radius: var(--r); background: #fff; color: var(--navy-900); border: 0; text-align: left; text-decoration: none; box-shadow: 0 18px 36px -22px #041a3380; transition: transform .2s var(--ease), box-shadow .2s; }
   .qcard:hover { transform: translateY(-3px); box-shadow: 0 24px 40px -22px #041a33a0; }
   .qcard svg { width: 40px; height: 40px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
@@ -241,7 +253,17 @@
   .field select:focus, .field input:focus { border-color: var(--navy-700); outline: none; }
   .field select:focus-visible { box-shadow: 0 0 0 3px #ffb80066; }
   .field select:disabled { background: #f3f5f8; color: #8a96a6; cursor: not-allowed; }
-  @media (max-width: 639px) { .sel-grid .field:nth-child(3) { grid-column: 1 / -1; } }
+  @media (max-width: 639px) { .sel-grid .field:has(#fAno) { grid-column: 1 / -1; } }
+  .sel-grid .bc, .bc-ou { grid-column: 1 / -1; }
+  .sel-grid .bc input, .med-form input { min-height: 56px; padding-inline: 14px; font-size: 1.1rem; font-weight: 700; }
+  .bc-ou { margin: 2px 0 -4px !important; font-size: .82rem !important; font-weight: 600; color: var(--muted) !important; }
+  .med-form { display: grid; gap: 0 10px; align-items: end; }
+  .med-form[hidden] { display: none; }
+  .med-form .btn { min-height: 56px; margin-top: 10px; }
+  .med-form .plate-hint { grid-column: 1 / -1; }
+  @media (min-width: 640px) { .med-form { grid-template-columns: minmax(0, 340px) auto; justify-content: start; } }
+  .ver-cat { display: inline-block; margin-top: 10px; padding: 11px 16px; border-radius: 10px; background: var(--yellow); color: var(--navy-950); font-weight: 800; font-size: .95rem; text-decoration: none; }
+  .ver-cat[hidden] { display: none; }
   .sel-grid .btn { grid-column: 1 / -1; min-height: 46px; }
   @media (min-width: 640px) { .sel-grid .btn { grid-column: auto; } }
   .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -684,9 +706,11 @@
   @media (min-width: 900px) { .fine { padding-bottom: 0; } }
 
   /* ===== Dock celular ===== */
-  .dock { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; display: grid; grid-template-columns: 1fr 1.5fr 1fr 1.15fr; gap: 4px; padding: 6px; border-radius: 18px; background: #06254af2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 16px 30px -12px #000; }
+  .dock { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; display: grid; grid-template-columns: 1.1fr .8fr 1.25fr .8fr 1.1fr; gap: 2px; padding: 6px; border-radius: 18px; background: #06254af2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 16px 30px -12px #000; }
   .dock a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 700; font-size: .78rem; }
   .dock a.main { background: var(--green); }
+  .dock a.cat { color: var(--yellow); }
+  @media (max-width: 419px) { .dock a { padding-inline: 2px; font-size: .72rem; } }
   .dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   @media (min-width: 900px) { .dock { display: none; } }
 
@@ -736,6 +760,7 @@
 </script>
 <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
 <script defer src="/_vercel/insights/script.js"></script>
+<link rel="stylesheet" href="/assets/busca-carro.css">
 </head>
 <body>
 
@@ -749,13 +774,13 @@
     </button>
     <nav aria-label="Seções" id="nav">
       <button data-go="inicio" class="on">Início</button>
-      <button data-go="pneus">Pneus</button>
+      <a class="n-cat" href="/catalogo/">Catálogo</a>
+      <button data-go="pneus">Seu carro</button>
       <button data-go="servicos">Serviços</button>
       <button data-go="agendamento">Agendamento</button>
       <button data-go="sobre">Sobre nós</button>
       <button data-go="avaliacoes">Avaliações</button>
       <button data-go="contato">Contato</button>
-      <a href="/catalogo/">Catálogo</a>
     </nav>
     <a class="btn btn-y wa-link" data-msg="Olá, Alemão! Vim pelo site e gostaria de atendimento." href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.5 0-3-.4-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2c0 1.3.9 2.5 1 2.7.1.2 1.8 2.8 4.4 3.9 1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.6-.3z"/></svg>
@@ -793,9 +818,9 @@
 <!-- ================= Atalhos ================= -->
 <div class="wrap">
   <div class="quick">
-    <button class="qcard navy" data-go="pneus">
+    <a class="qcard navy" href="/catalogo/">
       <svg viewBox="0 0 48 48"><ellipse cx="18" cy="24" rx="10" ry="18"/><ellipse cx="18" cy="24" rx="4" ry="8"/><path d="M18 6h12c5.5 0 10 8 10 18s-4.5 18-10 18H18"/><path d="M26 10c3 3 5 8 5 14s-2 11-5 14"/></svg>
-      <span><b>Comprar pneus</b><small>Ver modelos</small></span></button>
+      <span><b>Catálogo de pneus</b><small>Ver fotos e preços</small></span></a>
     <button class="qcard" data-go="agendamento">
       <svg viewBox="0 0 48 48"><rect x="6" y="9" width="36" height="33" rx="4"/><path d="M6 18h36M15 5v8M33 5v8"/><circle cx="16" cy="26" r="1.5"/><circle cx="24" cy="26" r="1.5"/><circle cx="32" cy="26" r="1.5"/><circle cx="16" cy="34" r="1.5"/><circle cx="24" cy="34" r="1.5"/></svg>
       <span><b>Agendar serviço</b><small>Escolha a data</small></span></button>
@@ -843,11 +868,12 @@
       <div class="finder-in">
         <div class="finder-head">
         <h2>Peças e serviços pela placa do seu carro</h2>
-        <p>Digite a placa e escolha o que quer cotar: pneus, alinhamento, freios, suspensão e óleo. Se preferir, busque por marca, modelo e ano.</p>
+        <p>Digite a placa e escolha o que quer cotar: pneus, alinhamento, freios, suspensão e óleo. Se preferir, busque pelo nome do carro ou pela medida do pneu.</p>
         </div>
         <div class="fmode" role="group" aria-label="Como você quer buscar">
           <button type="button" id="modePlaca" aria-pressed="true">Pela placa</button>
-          <button type="button" id="modeCarro" aria-pressed="false">Marca, modelo e ano</button>
+          <button type="button" id="modeCarro" aria-pressed="false">Pelo carro</button>
+          <button type="button" id="modeMedida" aria-pressed="false">Pela medida</button>
         </div>
         <form class="plate-form" id="plateForm" autocomplete="off" novalidate>
           <label class="plate" for="fPlaca">
@@ -859,10 +885,17 @@
         </form>
         <p class="plate-hint" id="plateHint">Placa antiga ou Mercosul. A busca começa sozinha.</p>
         <form class="sel-grid" id="finderForm" autocomplete="off" hidden>
+          <div class="field bc"><label for="fCarro">Digite o seu carro</label><input id="fCarro" type="text" autocomplete="off" spellcheck="false" enterkeyhint="search" placeholder="Ex.: Onix 2019"></div>
+          <p class="bc-ou">ou escolha na lista</p>
           <div class="field"><label for="fMarca">Marca</label><select id="fMarca"><option value="">Escolha a marca</option></select></div>
           <div class="field"><label for="fModelo">Modelo</label><select id="fModelo" disabled><option value="">Escolha o modelo</option></select></div>
           <div class="field"><label for="fAno">Ano</label><select id="fAno" disabled><option value="">Escolha o ano</option></select></div>
           <button class="btn btn-y arrow" type="submit">Ver medida</button>
+        </form>
+        <form class="med-form" id="medForm" autocomplete="off" novalidate hidden>
+          <div class="field"><label for="fMedida">Medida gravada na lateral do pneu</label><input id="fMedida" type="text" inputmode="numeric" maxlength="10" placeholder="205/55 R16" aria-describedby="medHint"></div>
+          <button class="btn btn-y arrow" type="submit">Ver pneus</button>
+          <p class="plate-hint" id="medHint" role="status">Digite só os números: 2055516.</p>
         </form>
         <div class="quick-cars" id="quickCars" hidden><span>Mais procurados:</span></div>
       </div>
@@ -1078,6 +1111,7 @@
 </footer>
 
 <nav class="dock" aria-label="Ações rápidas">
+  <a class="cat" href="/catalogo/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/></svg>Catálogo</a>
   <a href="tel:+551438821270"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>Ligar</a>
   <a class="main wa-link" data-msg="Olá, Alemão! Vim pelo site e gostaria de atendimento." href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.3-4.4A9 9 0 1 1 21 12z"/></svg>WhatsApp</a>
   <a href="https://www.google.com/maps/search/?api=1&query=Alem%C3%A3o+Pneus+Av.+Mal.+Floriano+Peixoto+350+Botucatu" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>Rota</a>
@@ -1104,6 +1138,8 @@
 </div>
 <!-- Medidas de pneu por marca/modelo/ano (fácil de editar): data/medidas-pneus.js -->
 <script src="data/medidas-pneus.js"></script>
+<script src="data/carros-extra.js"></script>
+<script src="assets/busca-carro.js"></script>
 <!-- ================= Configurações fáceis de editar ================= -->
 <script>
   const WHATSAPP = '5514997987912';
@@ -1458,7 +1494,7 @@
   const MSG_FOTO = 'Olá, Alemão! Não achei meu carro na lista do site. Vou mandar uma foto da lateral do pneu para vocês verem a medida.';
   const anosDe = m => { const ys = new Set(); m.faixas.forEach(f => { for (let y = f.de; y <= f.ate; y++) ys.add(y); }); return [...ys].sort((a, b) => b - a); };
   const modeloSel = () => MP.find(m => m.marca === fMarca.value && m.modelo === fModelo.value);
-  const medidasDe = (m, ano) => { const f = m && m.faixas.find(x => ano >= x.de && ano <= x.ate); return f ? [...f.medidas.map(x => [x, false]), ...f.conferir.map(x => [x, true])] : []; };
+  const medidasDe = (m, ano) => { if (m?.geral) return m.geral.map(x => [x, true]); const f = m && m.faixas.find(x => ano >= x.de && ano <= x.ate); return f ? [...f.medidas.map(x => [x, false]), ...f.conferir.map(x => [x, true])] : []; };
   const sidewall = (med, conf) => { const m = med.match(/(\d+)\/(\d+) R(\d+)/);
     return `<span class="sidewall${conf ? ' conf' : ''}"><u style="--c:#ffb800">${m[1]}</u>/<u style="--c:#6fd3ff">${m[2]}</u>&nbsp;<u style="--c:#34d27b">R${m[3]}</u></span>`; };
   const fala = html => { $('fAnswer').innerHTML = AV + `<div class="bubble">${html}</div>`; };
@@ -1472,8 +1508,8 @@
   }
   function encherAnos() {
     const m = modeloSel();
-    fAno.innerHTML = opt('', 'Escolha o ano') + (m ? anosDe(m).map(y => opt(y)).join('') : '');
-    fAno.disabled = !m;
+    fAno.innerHTML = m?.geral ? opt('todos', 'Todos os anos') : opt('', 'Escolha o ano') + (m ? anosDe(m).map(y => opt(y)).join('') : '');
+    fAno.disabled = !m || !!m.geral;
   }
 
   // O que a loja faz e vende (anúncio de vaga e roteiros da loja). Peças com código só vêm do catálogo (api/pecas.js).
@@ -1493,14 +1529,14 @@
   let pecasOff = false;
 
   // Ficha do carro: carro (ou só a placa) + itens para marcar + um botão que manda tudo no WhatsApp.
-  function ficha({ placa = '', carro = '', medidas = [] }) {
+  function ficha({ placa = '', carro = '', medidas = [], geral = false }) {
     const varias = medidas.length > 1;
-    const sub = carro ? (placa ? 'Encontrado pela placa' : 'Medidas de fábrica') : 'A equipe identifica o carro pela placa';
+    const sub = carro ? (placa ? 'Encontrado pela placa' : !medidas.length ? 'A equipe confirma a medida' : geral ? 'Medidas mais usadas' : 'Medidas de fábrica') : 'A equipe identifica o carro pela placa';
     const pneuExtra = medidas.length
-      ? `<p class="it-note">Medida${varias ? 's' : ''} de fábrica${varias ? ', escolha a que está no seu pneu' : ''}:</p>
+      ? `<p class="it-note">Medida${varias ? 's' : ''} ${geral ? 'mais usada' + (varias ? 's' : '') : 'de fábrica'}${varias ? ', escolha a que está no seu pneu' : geral ? ', confira no seu pneu' : ''}:</p>
          <fieldset class="med-ops"><legend>Medida do pneu</legend>${medidas.map(([x, conf]) => `
            <label class="med-op"><input type="radio" name="medida" value="${esc(x)}"${!varias ? ' checked' : ''}>${sidewall(x, conf)}<small${conf ? ' class="conf"' : ''}>Aro ${x.split('R')[1]}${conf ? ' · a confirmar' : ''}</small></label>`).join('')}
-         </fieldset>`
+         </fieldset><a class="ver-cat" href="/catalogo/" hidden></a>`
       : `<p class="it-note">${placa ? 'A medida certa a gente confirma pela placa.' : `Sem a medida aqui. <a href="${wa(MSG_FOTO)}" target="_blank" rel="noopener">Mande uma foto do pneu</a>.`}</p>`;
     fala(`
       <div class="car-card">${placa ? `<span class="mini-plate">${esc(placa)}</span>` : ''}<span><b>${esc(carro || 'Seu carro')}</b><small>${sub}</small></span></div>
@@ -1518,6 +1554,8 @@
       box.querySelectorAll('.it').forEach(li => li.classList.toggle('on', itensSel.has(li.dataset.it)));
       const ex = box.querySelector('.it-extra'); if (ex) ex.hidden = !itensSel.has('pneu');
       const med = box.querySelector('input[name="medida"]:checked');
+      const vc = box.querySelector('.ver-cat');
+      if (vc) { vc.hidden = !med; if (med) { vc.href = `/catalogo/?medida=${med.value.replace(/[/ ]R?/g, '-')}`; vc.textContent = `Ver pneus ${med.value} com preço`; } }
       box.querySelectorAll('.it-pecas').forEach(pc => {
         const on = itensSel.has(pc.parentElement.dataset.it);
         pc.hidden = !on || !pc.innerHTML;
@@ -1532,7 +1570,7 @@
       cta.textContent = n ? `Pedir orçamento de ${n} ${n > 1 ? 'itens' : 'item'} no WhatsApp` : 'Marque o que você quer cotar';
       const quem = carro ? `o meu ${carro}` : 'o meu carro';
       const msg = `Olá, Alemão! Quero orçamento para ${quem}${placa ? ` (placa ${placa})` : ''}: ${lista(pedidos)}.` +
-        (itensSel.has('pneu') && !med && medidas.length ? ` Pelo site, a medida de fábrica é ${medidas.map(o => o[0]).join(' ou ')}.` : '');
+        (itensSel.has('pneu') && !med && medidas.length ? ` Pelo site, a medida ${geral ? 'mais usada' : 'de fábrica'} é ${medidas.map(o => o[0]).join(' ou ')}.` : '');
       cta.href = n ? wa(msg) : '#';
     };
     box.querySelector('.itens').addEventListener('change', e => {
@@ -1578,22 +1616,29 @@
     atualizar();
   }
 
+  let anoDigitado = 0;   // ano escrito na busca, para carros sem medida separada por ano
   function responder() {
     if (!MP.length || fMarca.value === OUTRO || fModelo.value === OUTRO)
       return fala(`Não achou o seu carro? <b>Mande uma foto da lateral do pneu</b> no WhatsApp que a gente identifica a medida na hora.<a class="btn btn-g arrow" href="${wa(MSG_FOTO)}" target="_blank" rel="noopener">Mandar foto do pneu no WhatsApp</a>`);
     if (!fMarca.value) return fala('Oi! 👋 Escolha a <b>marca</b>, o <b>modelo</b> e o <b>ano</b> do seu carro que eu mostro os itens para ele.');
     if (!fModelo.value) return fala(`Boa! Agora escolha o <b>modelo</b> do seu ${esc(fMarca.value)}.`);
     if (!fAno.value) return fala(`Show! Agora o <b>ano</b> do seu ${esc(fModelo.value)}.`);
-    const m = modeloSel(), ano = +fAno.value;
-    ficha({ carro: `${m.marca} ${m.modelo} ${ano}`, medidas: medidasDe(m, ano) });
+    const m = modeloSel(), ano = +fAno.value || 0;
+    ficha({ carro: [m.marca, m.modelo, ano || anoDigitado].filter(Boolean).join(' '), medidas: medidasDe(m, ano), geral: !!m.geral });
   }
-  fMarca.addEventListener('change', () => { encherModelos(); responder(); });
-  fModelo.addEventListener('change', () => { encherAnos(); responder(); });
+  fMarca.addEventListener('change', () => { $('fCarro').value = ''; anoDigitado = 0; encherModelos(); responder(); });
+  fModelo.addEventListener('change', () => { $('fCarro').value = ''; anoDigitado = 0; encherAnos(); responder(); });
+  buscaCarro($('fCarro'), MP, (c, ano) => {
+    fMarca.value = c.marca; encherModelos(); fModelo.value = c.modelo; encherAnos(); anoDigitado = ano;
+    if (ano && !c.geral) fAno.value = ano;
+    responder();
+    if (fAno.value) mostrarResposta(); else { fAno.value = ''; fAno.focus(); }
+  });
   fAno.addEventListener('change', responder);
   [['Chevrolet', 'Onix'], ['Hyundai', 'HB20'], ['Volkswagen', 'Gol'], ['Fiat', 'Strada'], ['Fiat', 'Argo'], ['Renault', 'Kwid'], ['Toyota', 'Corolla'], ['Toyota', 'Hilux']]
     .filter(([ma, mo]) => MP.some(m => m.marca === ma && m.modelo === mo)).forEach(([ma, mo]) => {
       const b = document.createElement('button'); b.type = 'button'; b.textContent = mo;
-      b.addEventListener('click', () => { fMarca.value = ma; encherModelos(); fModelo.value = mo; encherAnos(); responder(); fAno.focus(); });
+      b.addEventListener('click', () => { $('fCarro').value = ''; anoDigitado = 0; fMarca.value = ma; encherModelos(); fModelo.value = mo; encherAnos(); responder(); fAno.focus(); });
       $('quickCars').append(b);
     });
   const mostrarResposta = () => document.querySelector('.finder-out').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
@@ -1624,9 +1669,9 @@
     if (placa !== ultimaPlaca) return;   // a pessoa já digitou outra placa
     if (d.status === 'ok') {
       const m = acharModelo(d);
-      ficha({ placa, carro: [d.marca, d.versao || d.modelo, d.ano].filter(Boolean).join(' '), medidas: m ? medidasDe(m, +d.ano) : [] });
+      ficha({ placa, carro: [d.marca, d.versao || d.modelo, d.ano].filter(Boolean).join(' '), medidas: m ? medidasDe(m, +d.ano) : [], geral: !!m?.geral });
     } else if (d.status === 'nao_encontrada') {
-      fala(`Não encontrei a placa <b>${esc(placa)}</b>. Confere as letras e os números, ou busque por <button type="button" class="med-alt" data-ir-carro>marca, modelo e ano</button>.`);
+      fala(`Não encontrei a placa <b>${esc(placa)}</b>. Confere as letras e os números, ou busque por <button type="button" class="med-alt" data-ir-carro>nome do carro</button>.`);
     } else {
       ficha({ placa });
     }
@@ -1645,16 +1690,31 @@
     buscarPlaca(placa);
     mostrarResposta();
   });
-  function modo(placa) {
-    $('modePlaca').setAttribute('aria-pressed', placa); $('modeCarro').setAttribute('aria-pressed', !placa);
+  function modo(qual) {
+    const placa = qual === 'placa', carro = qual === 'carro', medida = qual === 'medida';
+    $('modePlaca').setAttribute('aria-pressed', placa); $('modeCarro').setAttribute('aria-pressed', carro); $('modeMedida').setAttribute('aria-pressed', medida);
     $('plateForm').hidden = $('plateHint').hidden = !placa;
-    $('finderForm').hidden = $('quickCars').hidden = placa;
-    if (placa) fala('Oi! 👋 Digite a <b>placa</b> do seu carro e escolha o que quer cotar: pneus, alinhamento, freios, suspensão ou óleo.'); else responder();
+    $('finderForm').hidden = $('quickCars').hidden = !carro;
+    $('medForm').hidden = !medida;
+    if (medida) fala('A medida está gravada na <b>lateral do pneu</b>. Digite os números e eu abro o catálogo com foto e preço.');
+    else if (placa) fala('Oi! 👋 Digite a <b>placa</b> do seu carro e escolha o que quer cotar: pneus, alinhamento, freios, suspensão ou óleo.'); else responder();
   }
-  $('modePlaca').addEventListener('click', () => { modo(true); fPlaca.focus(); });
-  $('modeCarro').addEventListener('click', () => { modo(false); fMarca.focus(); });
-  $('fAnswer').addEventListener('click', e => { if (e.target.closest('[data-ir-carro]')) { modo(false); fMarca.focus(); } });
-  modo(true);
+  $('modePlaca').addEventListener('click', () => { modo('placa'); fPlaca.focus(); });
+  $('modeCarro').addEventListener('click', () => { modo('carro'); $('fCarro').focus(); });
+  $('modeMedida').addEventListener('click', () => { modo('medida'); $('fMedida').focus(); });
+  $('fMedida').addEventListener('input', e => {   // 2055516 vira 205/55 R16
+    if (e.inputType?.startsWith('delete')) return;
+    const n = e.target.value.replace(/\D/g, '').slice(0, 7);
+    e.target.value = n.slice(0, 3) + (n.length > 3 ? '/' + n.slice(3, 5) : '') + (n.length > 5 ? ' R' + n.slice(5) : '');
+  });
+  $('medForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const n = $('fMedida').value.replace(/\D/g, '');
+    if (n.length !== 7) { $('medHint').textContent = 'Faltam números. Exemplo: 205/55 R16.'; return $('fMedida').focus(); }
+    location.href = `/catalogo/?medida=${n.slice(0, 3)}-${n.slice(3, 5)}-${n.slice(5)}`;
+  });
+  $('fAnswer').addEventListener('click', e => { if (e.target.closest('[data-ir-carro]')) { modo('carro'); $('fCarro').focus(); } });
+  modo('placa');
 
   // Agendamento
   const picked = new Set();

@@ -70,7 +70,7 @@
   opcoes($('modelo'), 'Modelo', []); opcoes($('ano'), 'Ano', []);
   $('marca').addEventListener('change', () => { $('carro').value = ''; aoTrocarMarca(); });
   $('modelo').addEventListener('change', () => { $('carro').value = ''; aoTrocarModelo(); });
-  buscaCarro($('carro'), CARROS, (c, ano) => {
+  window.buscaCarro?.($('carro'), CARROS, (c, ano) => {
     $('marca').value = c.marca; aoTrocarMarca(); $('modelo').value = c.modelo; aoTrocarModelo(ano);
     if (naoSepara(c)) return;
     $('ano').value = ano || '';

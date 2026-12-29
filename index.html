@@ -1628,7 +1628,7 @@
   }
   fMarca.addEventListener('change', () => { $('fCarro').value = ''; anoDigitado = 0; encherModelos(); responder(); });
   fModelo.addEventListener('change', () => { $('fCarro').value = ''; anoDigitado = 0; encherAnos(); responder(); });
-  buscaCarro($('fCarro'), MP, (c, ano) => {
+  window.buscaCarro?.($('fCarro'), MP, (c, ano) => {
     fMarca.value = c.marca; encherModelos(); fModelo.value = c.modelo; encherAnos(); anoDigitado = ano;
     if (ano && !c.geral) fAno.value = ano;
     responder();

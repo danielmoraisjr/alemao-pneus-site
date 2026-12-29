@@ -17,7 +17,7 @@
   async function apiDemo(caminho, { method = 'GET', body } = {}) {
     const [rota, busca = ''] = caminho.split('?');
     if (rota.endsWith('/catalog_items')) {
-      if (method === 'GET') return itens.map(i => ({ ...i }));
+      if (method === 'GET') return +new URLSearchParams(busca).get('offset') ? [] : itens.map(i => ({ ...i }));
       if (method === 'POST') { const x = { id: 'demo' + n++, ...JSON.parse(body) }; itens.push(x); return [{ ...x }]; }
       const x = itens.find(i => i.id === new URLSearchParams(busca).get('id').slice(3));
       if (method === 'PATCH') Object.assign(x, JSON.parse(body)); else itens = itens.filter(i => i !== x);
@@ -42,7 +42,7 @@
       itens = t.produtos.map(({ id, ...x }) => ({ id: 'm' + id, master_code: id, kind: 'product', published: true, synced_at: t.gerado_em, ...x }));
     } catch { erro.textContent = 'Não carregou. Confira a internet e tente de novo.'; b.disabled = false; return; }
     api = apiDemo; token = 'demo';
-    document.querySelector('.notice').textContent = 'Demonstração: clientes, pedidos e números são fictícios. Os pneus são da tabela do Master de 21/12/2026. Pode mexer à vontade, nada é salvo.';
+    document.querySelector('.notice').textContent = `Demonstração: clientes, pedidos e números são fictícios. Os pneus são da tabela do Master de ${new Date(itens[0].synced_at).toLocaleDateString('pt-BR')}. Pode mexer à vontade, nada é salvo.`;
     document.querySelector('[data-tab=test]').hidden = true;   // depende do estoque em tempo real
     $('logout').onclick = () => location.reload();
     $('login').hidden = true; $('app').hidden = false;

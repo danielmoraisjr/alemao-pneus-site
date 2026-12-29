@@ -5,7 +5,8 @@ window.buscaCarro = (input, carros, escolher) => {
   const APELIDOS = { vw: 'volkswagen', volks: 'volkswagen', gm: 'chevrolet', chevy: 'chevrolet', mercedes: 'mercedes benz', mb: 'mercedes benz' };
   const limpo = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const junto = t => limpo(t).replace(/ /g, '');
-  const base = carros.map(c => ({ c, m: limpo(c.modelo), mj: junto(c.modelo), p: limpo(`${c.marca} ${c.modelo}`).split(' ') }));
+  const base = carros.map(c => ({ c, m: limpo(c.modelo), mj: junto(c.modelo), marca: limpo(c.marca).split(' '),
+    nomes: [c.modelo, ...(c.apelidos || [])].map(n => ({ n, p: limpo(n).split(' '), j: junto(n) })) }));
   const lista = document.createElement('ul');
   lista.id = `${input.id}-lista`; lista.className = 'bc-lista'; lista.hidden = true;
   lista.setAttribute('role', 'listbox'); lista.setAttribute('aria-label', 'Carros encontrados');
@@ -15,8 +16,11 @@ window.buscaCarro = (input, carros, escolher) => {
 
   const casar = ts => {
     const q = ts.join('');
-    return base.filter(b => ts.every(t => b.p.some(p => p.startsWith(t))) || b.mj.startsWith(q))
-      .sort((a, b) => (b.mj === q) - (a.mj === q) || b.m.startsWith(ts[0]) - a.m.startsWith(ts[0]) || a.m.length - b.m.length || a.m.localeCompare(b.m));
+    return base.map(b => {   // casa com o nome ou com um apelido ("crossfox" acha o Fox)
+      const via = b.nomes.find(x => ts.every(t => x.p.some(p => p.startsWith(t)) || b.marca.some(p => p.startsWith(t))) || x.j.startsWith(q));
+      return via && { ...b, apelido: via.n === b.c.modelo || via.j.startsWith(b.mj) ? '' : via.n };
+    }).filter(Boolean)
+      .sort((a, b) => (b.mj === q) - (a.mj === q) || !!a.apelido - !!b.apelido || b.m.startsWith(ts[0]) - a.m.startsWith(ts[0]) || a.m.length - b.m.length || a.m.localeCompare(b.m));
   };
   function procurar() {
     const ts = limpo(input.value).split(' ').filter(Boolean).flatMap(t => (APELIDOS[t] || t).split(' '));
@@ -42,7 +46,7 @@ window.buscaCarro = (input, carros, escolher) => {
     lista.replaceChildren(...achados.map((b, i) => {
       const li = document.createElement('li'), n = document.createElement('b'), s = document.createElement('small');
       li.id = `${lista.id}-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', 'false');
-      n.textContent = b.c.modelo + (ano ? ` ${ano}` : ''); s.textContent = b.c.marca; li.append(n, s);
+      n.textContent = b.c.modelo + (b.apelido ? ` (${b.apelido})` : '') + (ano ? ` ${ano}` : ''); s.textContent = b.c.marca; li.append(n, s);
       li.addEventListener('mousedown', e => e.preventDefault());   // não tira o foco antes do clique
       li.addEventListener('click', () => pegar(i));
       return li;

@@ -25,8 +25,12 @@
   };
   const unicos = l => [...new Set(l)];
   const limpo = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim();
-  const lerMedida = t => { const m = String(t || '').match(/(\d{3})\s*\/\s*(\d{2})\s*Z?R\s*(\d{2})/i); return m && { l: +m[1], p: +m[2], a: +m[3] }; };
-  const chave = m => `${m.l}/${m.p} R${m.a}`;
+  const lerMedida = t => { const m = String(t || '').match(/(\d{3})\s*\/\s*(\d{2})\s*Z?R\s*(\d{2})(?![\d.,]*\d)(C\b)?/i); return m && { l: +m[1], p: +m[2], a: +m[3], c: !!m[4] }; };   // c = pneu de carga
+  const chave = m => `${m.l}/${m.p} R${m.a}${m.c ? 'C' : ''}`;
+  // Van que pede pneu de carga (C) só vê pneu de carga. Sem o C na busca, aparecem os dois.
+  const serve = x => alvo.some(m => x.rotulo === m || x.rotulo === m + 'C');
+  const naUrl = m => m.replace(/[/ ]R?/g, '-');   // '225/75 R16C' <-> '225-75-16C'
+  const daUrl = t => { const p = /^(\d{3})(?:-(\d{2}))?-(\d{2}C?)$/.exec(t || ''); return p ? `${p[1]}${p[2] ? '/' + p[2] : ''} R${p[3]}` : ''; };
 
   const CARROS = Array.isArray(window.MEDIDAS_PNEUS) ? window.MEDIDAS_PNEUS : [];
   const faixa = (c, ano) => c?.geral ? { medidas: [], conferir: c.geral } : (c && c.faixas.find(x => ano >= x.de && ano <= x.ate)) || { medidas: [], conferir: [] };
@@ -91,14 +95,15 @@
   $('ano').addEventListener('change', () => {
     const c = carro(), ano = +$('ano').value;
     if (!c || !ano) return limparBusca();
-    mostrarCarro(`${c.marca} ${c.modelo} ${ano}`, medidasDoCarro(c, ano), aConferir(c, ano));
+    mostrarCarro(`${c.marca} ${c.modelo} ${ano}`, medidasDoCarro(c, ano), aConferir(c, ano), faixa(c, ano).det);
   });
-  function mostrarCarro(nome, meds, conferir) {
+  function mostrarCarro(nome, meds, conferir, det = {}) {
     quem = nome;
     if (!meds.length) return semMedida(`Ainda não temos a medida do ${nome} aqui.`);
     $('aviso').textContent = meds.length > 1 ? `Medidas usadas no ${nome}. Escolha a que está gravada no seu pneu:` : `Medida do ${nome}:`;
     $('opcoes').replaceChildren(...meds.map(m => {
       const b = el('button', '', m + (conferir.includes(m) ? ' (a confirmar)' : '')); b.type = 'button'; b.setAttribute('aria-pressed', meds.length === 1);
+      if (det[m]) b.append(el('small', '', det[m]));
       b.onclick = () => { [...$('opcoes').children].forEach(o => o.setAttribute('aria-pressed', o === b)); gravar(lerMedida(m)); buscar([m]); };
       return b;
     }));
@@ -137,8 +142,8 @@
     if (d.status === 'nao_encontrada') return semMedida('Não encontramos essa placa.');
     if (d.status !== 'ok') return semMedida('Não foi possível identificar o carro pela placa agora.');
     const nomes = ` ${norm(d.modelo)} ${norm(d.versao)} `;
-    const c = CARROS.filter(x => x.marca === d.marca && nomes.includes(` ${norm(x.modelo)} `)).sort((a, b) => b.modelo.length - a.modelo.length)[0];
-    mostrarCarro([d.marca, d.modelo, d.ano].filter(Boolean).join(' '), medidasDoCarro(c, +d.ano), aConferir(c, +d.ano));
+    const c = CARROS.filter(x => norm(x.marca) === norm(d.marca)).map(x => [x, Math.max(0, ...[x.modelo, ...(x.apelidos || [])].filter(n => nomes.includes(` ${norm(n)} `)).map(n => n.length))]).filter(x => x[1]).sort((a, b) => b[1] - a[1])[0]?.[0];
+    mostrarCarro([d.marca, d.modelo, d.ano].filter(Boolean).join(' '), medidasDoCarro(c, +d.ano), aConferir(c, +d.ano), faixa(c, +d.ano).det);
   });
 
   /* ===== Troca de modo ===== */
@@ -153,7 +158,7 @@
   /* ===== Lista ===== */
   function buscar(meds) {
     alvo = meds; limite = PAGINA; $('filtros').reset();
-    const url = new URL(location); meds.length === 1 ? url.searchParams.set('medida', meds[0].replace(/[/ ]R?/g, '-')) : url.searchParams.delete('medida');
+    const url = new URL(location); meds.length === 1 ? url.searchParams.set('medida', naUrl(meds[0])) : url.searchParams.delete('medida');
     history.replaceState(null, '', url);
     if (meds.length === 1) window.apTrack?.('measure', meds[0]);
     desenhar();
@@ -161,24 +166,29 @@
   const dia = x => new Date(x.synced_at).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
   // "PNEU 195/50 R15 DUNLOP DIREZZA DZ102 82V" vira "DIREZZA DZ102 82V": medida e marca já aparecem ao lado
   const modelo = x => [/^PNEU\s+/i, x.size_label, x.brand].reduce((t, r) => r ? t.replace(r, '') : t, x.title).replace(/\s+/g, ' ').trim() || x.title;
-  const situacao = x => !x.fresco ? ['Disponibilidade a confirmar', ''] : x.available ? ['Disponível', 'ok'] : ['Indisponível no momento', 'nao'];
+  const situacao = x => !x.available ? [x.fresco ? 'Sem estoque agora' : `Sem estoque em ${dia(x)}`, 'nao'] : !x.fresco ? ['Disponibilidade a confirmar', ''] : ['Disponível', 'ok'];
   function linha(x) {
     const li = el('li', 'item');
     const src = /^https:\/\//.test(x.image_url || '') ? x.image_url : window.fotoDoPneu?.(x.title, x.size_label);
     if (src) { const i = el('img'); i.src = src; i.alt = `Pneu ${x.brand || ''} ${modelo(x)}`; i.width = i.height = 320; i.loading = 'lazy'; i.decoding = 'async'; li.append(i); }
-    else li.append(el('span', 'sem-foto', 'Foto em breve'));
+    else li.append(el('span', 'sem-foto', x.available ? 'Foto em breve' : 'Sem foto'));
     const [txt, cls] = situacao(x), nome = el('p', 'nome'), preco = el('p', 'preco');
     nome.append(el('b', '', x.brand || 'Pneu'), el('span', '', modelo(x)));
     if (x.temPreco) preco.append(brl(x.price_cents), el('small', '', x.fresco ? 'cada pneu' : `tabela de ${dia(x)}`)); else preco.append(el('small', '', 'Preço na confirmação'));
+    if (!x.available) {   // sem estoque: só consulta
+      const a = el('a', 'bt li', 'Consultar'); a.href = wa(`Olá, Alemão! Vocês conseguem o pneu ${x.title.replace(/^PNEU\s+/i, '')}${quem ? ` para ${quem}` : ''}?`); a.target = '_blank'; a.rel = 'noopener';
+      a.setAttribute('aria-label', `Consultar no WhatsApp: ${x.title}`); preco.replaceChildren(el('small', '', 'Preço sob consulta')); li.classList.add('fora');
+      li.append(el('p', 'med', x.rotulo || 'Pneu'), preco, nome, el('p', 'disp ' + cls, txt), a);
+      return li;
+    }
     const b = el('button', 'bt am', pedido.has(x.id) ? 'No pedido' : 'Escolher'); b.type = 'button';
     b.setAttribute('aria-label', `${b.textContent}: ${x.brand || ''} ${x.title} ${x.size_label || ''}`);
-    if (x.fresco && !x.available) b.disabled = b.hidden = true;
     b.onclick = () => { if (!pedido.has(x.id)) pedido.set(x.id, { x, n: 4 }); desenhar(); abrir(); };
-    li.append(el('p', 'med', x.med ? chave(x.med) : x.size_label || 'Pneu'), preco, nome, el('p', 'disp ' + cls, txt), b);
+    li.append(el('p', 'med', x.rotulo || 'Pneu'), preco, nome, el('p', 'disp ' + cls, txt), b);
     return li;
   }
   function desenhar() {
-    let l = alvo.length ? produtos.filter(x => x.med && alvo.includes(chave(x.med))) : produtos;
+    let l = alvo.length ? produtos.filter(serve) : produtos;
     const termos = limpo($('texto').value).split(' ').filter(Boolean);   // "speedmax 175 65", "175/65r14", "dunlop aro 15"
     if (termos.length) l = l.filter(x => termos.every(t => t === 'aro' || t === 'pneu' || x.busca.includes(t) || x.colado.includes(t)));
     opcoes($('fAro'), 'Todos', unicos(l.map(x => x.med?.a).filter(Boolean)).sort((a, b) => a - b), $('fAro').value);
@@ -188,13 +198,18 @@
     if ($('fabricante').value) l = l.filter(x => x.brand === $('fabricante').value);
     const sinal = { menor: 1, maior: -1 }[$('ordem').value];
     if (sinal) l = [...l].sort((a, b) => b.temPreco - a.temPreco || sinal * (a.price_cents - b.price_cents));
-    const med = alvo.join(' ou '), n = l.length, refinou = !!(termos.length || $('fAro').value || $('fabricante').value);
-    $('pneus').replaceChildren(...l.slice(0, limite).map(linha)); $('pneus').hidden = !n;
-    $('mais').hidden = n <= limite; $('vazio').hidden = !!n || estado === 'carregando';
+    const med = alvo.join(' ou '), refinou = !!(termos.length || $('fAro').value || $('fabricante').value);
+    // Com estoque primeiro. Os sem estoque só aparecem quando a pessoa pesquisa algo.
+    const disp = l.filter(x => x.available), fora = refinou || alvo.length ? l.filter(x => !x.available) : [], n = disp.length, total = n + fora.length;
+    const itens = [...disp, ...fora].slice(0, limite).map(linha);
+    if (fora.length && n < limite) itens.splice(n, 0, el('li', 'divisa', 'Fora do estoque: consulte a equipe'));
+    $('pneus').replaceChildren(...itens); $('pneus').hidden = !total;
+    $('mais').hidden = total <= limite; $('vazio').hidden = !!total || estado === 'carregando';
     $('res').textContent = estado === 'carregando' ? 'Carregando os pneus…'
       : n ? `${n} ${n > 1 ? 'opções' : 'opção'}${med ? ' em ' + med : ' de pneu'}`
+      : total ? `Pneu ${med || 'sob consulta'}`
       : refinou ? 'Nenhum pneu com essa pesquisa' : med ? `Pneu ${med}` : 'Consulte seu pneu com a equipe';
-    if (!n && estado !== 'carregando') {
+    if (!total && estado !== 'carregando') {
       const a = el('a', 'bt vd', med ? 'Consultar esta medida no WhatsApp' : 'Consultar no WhatsApp');
       a.href = wa(`Olá, Alemão! Quero preço e disponibilidade de pneus${med ? ' ' + med : ''}${quem ? ` para ${quem}` : ''}.`); a.target = '_blank'; a.rel = 'noopener';
       const limpar = el('button', 'bt li', 'Limpar pesquisa'); limpar.type = 'button'; limpar.onclick = () => { $('filtros').reset(); desenhar(); $('texto').focus(); };
@@ -217,7 +232,7 @@
     if (!n) { if ($('pedido').open) $('pedido').close(); return; }
     $('itens').replaceChildren(...l.map(i => {
       const li = el('li'), t = el('span'), q = el('span', 'qt');
-      t.append(el('b', '', `${i.x.brand || ''} ${i.x.med ? chave(i.x.med) : i.x.size_label || ''}`.trim()), el('small', '', i.x.title), el('small', '', i.x.temPreco ? `${brl(i.x.price_cents)} cada` : 'Preço na confirmação'));
+      t.append(el('b', '', `${i.x.brand || ''} ${i.x.rotulo}`.trim()), el('small', '', i.x.title), el('small', '', i.x.temPreco ? `${brl(i.x.price_cents)} cada` : 'Preço na confirmação'));
       const bt = (s, d, r) => { const b = el('button', '', s); b.type = 'button'; b.dataset.k = i.x.id + d; b.setAttribute('aria-label', `${r}: ${i.x.title}`);
         b.onclick = () => { i.n = Math.min(20, i.n + d); if (i.n < 1) pedido.delete(i.x.id); atualizarPedido(); desenhar(); document.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); }; return b; };
       const qtd = el('span', '', i.n); qtd.setAttribute('aria-live', 'polite');
@@ -239,27 +254,31 @@
   $('pedido').addEventListener('click', e => { if (e.target === $('pedido')) $('pedido').close(); });
 
   /* ===== Início ===== */
-  const inicial = lerMedida((new URLSearchParams(location.search).get('medida') || '').replace(/^(\d{3})-(\d{2})-(\d{2})$/, '$1/$2 R$3'));
+  const pedida = daUrl(new URLSearchParams(location.search).get('medida')), inicial = lerMedida(pedida);
   montarMedida(); gravar(); $('aviso').textContent = DICA;
-  if (inicial) alvo = [chave(inicial)];
+  if (pedida) alvo = [pedida];
   desenhar();
   (async () => {
     let lista = [];
     try {
-      const r = await fetch(`${API}?select=id,title,brand,size_label,image_url,price_cents,available,synced_at&kind=eq.product&published=eq.true&order=title&limit=1000`, { headers: { apikey: CHAVE }, signal: AbortSignal.timeout(8000) });
-      if (r.ok) lista = await r.json();
+      for (let de = 0; de === lista.length; de += 1000) {   // o banco entrega de 1000 em 1000
+        const r = await fetch(`${API}?select=id,title,brand,size_label,image_url,price_cents,available,synced_at&kind=eq.product&published=eq.true&order=available.desc,title,id&limit=1000&offset=${de}`, { headers: { apikey: CHAVE }, signal: AbortSignal.timeout(8000) });
+        if (!r.ok) break;
+        const parte = await r.json(); lista.push(...parte); if (parte.length < 1000) break;
+      }
     } catch { /* painel fora do ar: usa a tabela */ }
     try {
       if (!lista.length) { const t = await (await fetch(TABELA)).json(); lista = t.produtos.map(x => ({ ...x, synced_at: t.gerado_em })); }
     } catch { /* sem lista: a página orienta para o WhatsApp */ }
     produtos = lista.map(x => {
       const idade = Date.now() - Date.parse(x.synced_at);
+      const med = lerMedida(x.size_label) || (x.size_label ? null : lerMedida(x.title));
       const busca = limpo(`${x.brand || ''} ${x.title} ${x.size_label || ''}`);
-      return { ...x, busca, colado: busca.replace(/ /g, ''), med: lerMedida(x.size_label) || lerMedida(x.title), fresco: idade < VALIDADE, temPreco: idade < VALE_TABELA };
+      return { ...x, busca, colado: busca.replace(/ /g, ''), med, rotulo: med ? chave(med) : x.size_label || '', fresco: idade < VALIDADE, temPreco: x.available && x.price_cents > 0 && idade < VALE_TABELA };
     }).sort((a, b) => b.available - a.available || (a.med?.a || 99) - (b.med?.a || 99) || (a.med?.l || 0) - (b.med?.l || 0) || (a.med?.p || 0) - (b.med?.p || 0) || a.price_cents - b.price_cents);
     estado = 'pronto';
     montarMedida(inicial && !SEL.some(s => $(s).value) ? [inicial.l, inicial.p, inicial.a] : undefined);
-    if (inicial && alvo[0] === chave(inicial)) gravar(inicial);
+    if (inicial && alvo[0] === pedida) gravar(inicial);
     desenhar();
   })();
 })();

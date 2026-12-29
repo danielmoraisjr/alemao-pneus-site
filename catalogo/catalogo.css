@@ -117,6 +117,13 @@ button { cursor: pointer; }
 .nota { margin: 8px 0 16px; font-size: .92rem; color: var(--muted); }
 .pedido .vd { width: 100%; }
 
+/* sem estoque: mesma linha, sem disputar atenção com o que dá para levar hoje */
+.divisa { padding: 26px 20px 12px; background: var(--paper); font: 700 1.12rem/1.25 var(--display); color: var(--navy-900); }
+.divisa:first-child { padding-top: 0; }
+.fora img { opacity: .6; }
+.fora .bt { text-align: center; }
+.opcoes small { display: block; font-size: .8rem; font-weight: 600; opacity: .8; }
+
 @media (min-width: 640px) {
   #f-carro { grid-template-columns: repeat(3, 1fr); } #f-carro label:last-child { grid-column: auto; }
   .item { grid-template-columns: 116px 1fr auto; padding: 14px 20px; }

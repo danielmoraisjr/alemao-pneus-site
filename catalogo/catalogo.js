@@ -2,9 +2,11 @@
 (() => {
   /* ===== Fácil de editar ===== */
   const WHATSAPP = '5514997987912';
-  // Combo oferecido a quem escolhe pneus (valores aprovados pela loja em 25/12/2026, em centavos).
+  // Combo oferecido a quem escolhe pneus (valores aprovados pela loja em 25 e 30/12/2026, em centavos).
   const COMBO = { nome: 'Combo na troca dos pneus', itens: 'alinhamento, balanceamento das 4 rodas e troca dos bicos',
-    linhas: [{ nome: 'Linha passeio', precoCentavos: 18000 }, { nome: 'Linha SUV', precoCentavos: 25000 }] };
+    linhas: [{ nome: 'Linha passeio', precoCentavos: 18000 }, { nome: 'SUV, picape e van', precoCentavos: 25000 }] };
+  // Pagamento dos pneus (confirmado pela loja em 30/12/2026)
+  const PIX = 0.05, VEZES = 5;
 
   /* ===== Fonte dos produtos: painel (Supabase). A chave é pública, só lê o que está publicado. ===== */
   const API = 'https://uhcetfgjexrbobpacloj.supabase.co/rest/v1/catalog_items';
@@ -23,6 +25,7 @@
     sel.replaceChildren(new Option(rotulo, ''), ...lista.map(v => new Option(v, v)));
     sel.value = lista.map(String).includes(String(valor)) ? valor : '';
   };
+  const noPix = c => Math.round(c * (1 - PIX)), parcela = c => Math.ceil(c / VEZES);
   const unicos = l => [...new Set(l)];
   const limpo = t => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9.]+/g, ' ').trim();
   const lerMedida = t => { const m = String(t || '').match(/(\d{3})\s*\/\s*(\d{2})\s*Z?R\s*(\d{2})(?![\d.,]*\d)(C\b)?/i); return m && { l: +m[1], p: +m[2], a: +m[3], c: !!m[4] }; };   // c = pneu de carga
@@ -174,7 +177,7 @@
     else li.append(el('span', 'sem-foto', x.available ? 'Foto em breve' : 'Sem foto'));
     const [txt, cls] = situacao(x), nome = el('p', 'nome'), preco = el('p', 'preco');
     nome.append(el('b', '', x.brand || 'Pneu'), el('span', '', modelo(x)));
-    if (x.temPreco) preco.append(brl(x.price_cents), el('small', '', x.fresco ? 'cada pneu' : `tabela de ${dia(x)}`)); else preco.append(el('small', '', 'Preço na confirmação'));
+    if (x.temPreco) preco.append(brl(x.price_cents), el('small', 'pix', `${brl(noPix(x.price_cents))} no Pix`), el('small', '', `${VEZES}x de ${brl(parcela(x.price_cents))} sem juros`), ...(x.fresco ? [] : [el('small', 'data', `tabela de ${dia(x)}`)])); else preco.append(el('small', '', 'Preço na confirmação'));
     if (!x.available) {   // sem estoque: só consulta
       const a = el('a', 'bt li', 'Consultar'); a.href = wa(`Olá, Alemão! Vocês conseguem o pneu ${x.title.replace(/^PNEU\s+/i, '')}${quem ? ` para ${quem}` : ''}?`); a.target = '_blank'; a.rel = 'noopener';
       a.setAttribute('aria-label', `Consultar no WhatsApp: ${x.title}`); preco.replaceChildren(el('small', '', 'Preço sob consulta')); li.classList.add('fora');
@@ -241,10 +244,12 @@
     const certo = l.every(i => i.x.temPreco), tabela = l.find(i => i.x.temPreco && !i.x.fresco), pneus = l.reduce((s, i) => s + i.n * i.x.price_cents, 0);
     const soma = pneus + (combo ? combo.precoCentavos : 0);
     $('totalRot').textContent = certo && tabela ? `Total pela tabela de ${dia(tabela.x)}` : 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
+    const pix = noPix(pneus) + soma - pneus;   // o desconto é nos pneus, o combo não muda
+    $('pagar').textContent = certo ? `No cartão em até ${VEZES}x sem juros. No Pix, 5% de desconto nos pneus: ${brl(pix)}.` : `Pneus em até ${VEZES}x sem juros no cartão ou com 5% de desconto no Pix.`;
     $('enviar').href = wa(['Olá, Alemão! Quero fazer este pedido pelo site:',
       ...l.map(i => `• ${i.n}x ${i.x.brand || ''} ${i.x.title}${i.x.size_label && !i.x.title.includes(i.x.size_label) ? ` ${i.x.size_label}` : ''}${i.x.temPreco ? ` (${brl(i.x.price_cents)} cada)` : ''}`),
       ...(combo ? [`• ${COMBO.nome}, ${combo.nome.toLowerCase().replace('suv', 'SUV')}: ${COMBO.itens} (${brl(combo.precoCentavos)})`] : []),
-      ...(certo ? [`Total${tabela ? ` pela tabela de ${dia(tabela.x)}` : ''}: ${brl(soma)}`] : []),
+      ...(certo ? [`Total${tabela ? ` pela tabela de ${dia(tabela.x)}` : ''}: ${brl(soma)}`, `No Pix, com 5% nos pneus: ${brl(pix)}`] : []),
       ...(quem ? [`Para: ${quem}`] : []), 'Retirada na loja. Podem confirmar o estoque?'].join('\n'));
   }
   function abrir() { atualizarPedido(); if (!$('pedido').open) $('pedido').showModal(); }

@@ -75,6 +75,9 @@ button { cursor: pointer; }
 .item .nome b { display: block; }
 .item .nome span { color: var(--muted); }
 .item .preco { font: 700 1.4rem/1.1 var(--display); }
+.item .preco .pix { color: #146c3b; font-weight: 700; }
+.item .preco .data { font-size: .78rem; }
+.pagar { margin-top: 6px; font-size: .95rem; font-weight: 500; }
 .item .preco small { display: block; font: 500 .85rem Barlow, sans-serif; color: var(--muted); }
 .disp { font-weight: 700; font-size: .92rem; color: #7a5300; }
 .disp.ok { color: #146c3b; }
@@ -88,6 +91,7 @@ button { cursor: pointer; }
 #mais { margin-top: 18px; }
 .vazio { max-width: 62ch; }
 .vazio p { margin-bottom: 18px; font-size: 1.1rem; }
+.retirada + .retirada { margin-top: 14px; }
 .retirada { margin-top: 30px; padding-left: 14px; border-left: 4px solid var(--yellow); max-width: 62ch; }
 .pe { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 18px; padding-bottom: 100px; border-top: 1px solid var(--line); font-size: .88rem; color: var(--muted); }
 .pe a { color: inherit; }
@@ -132,7 +136,7 @@ button { cursor: pointer; }
   .pedido { margin: auto; border-radius: 20px; padding: 28px; }
 }
 @media (min-width: 960px) {
-  .item { grid-template-columns: 116px 170px 1fr 140px 124px; padding: 14px 20px; gap: 4px 22px; }
+  .item { grid-template-columns: 116px 170px 1fr 172px 124px; padding: 14px 20px; gap: 4px 22px; }
   .item img, .sem-foto { width: 116px; height: 116px; grid-row: 1 / 3; }
   .item .med { grid-column: 2; grid-row: 1; align-self: end; } .item .disp { grid-column: 2; grid-row: 2; align-self: start; }
   .item .nome { grid-column: 3; grid-row: 1 / 3; } .item .preco { grid-column: 4; grid-row: 1 / 3; align-self: center; text-align: right; } .item .bt { grid-column: 5; grid-row: 1 / 3; margin: 0; }

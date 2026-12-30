@@ -473,7 +473,7 @@
   .sd-when svg { width: 20px; height: 20px; flex: none; margin-top: 1px; fill: none; stroke: var(--navy-700); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .sd .btn { width: 100%; margin: 2px 0 0; min-height: 52px; font-size: 1.02rem; }
   .sd .btn svg { width: 20px; height: 20px; }
-  /* ===== Faixas socorro / WhatsApp ===== */
+  /* ===== Faixas mecânica / WhatsApp ===== */
   .bands { display: grid; gap: 14px; }
 
   @media (min-width: 900px) { .bands { grid-template-columns: 1fr 1fr; } }
@@ -481,11 +481,11 @@
   .band h3 { font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 5vw, 2.1rem); line-height: 1.05; position: relative; }
   .band p { color: var(--muted-dark); max-width: 30ch; position: relative; }
   .band .btn { align-self: flex-start; position: relative; margin-top: 8px; }
-  .band.sos { background: var(--navy-900); padding-left: 44%; }
-  .band.sos .sos-art { position: absolute; left: 0; top: 0; bottom: 0; width: 42%; overflow: hidden; background: #06254a; }
-  .band.sos .sos-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #06254a00 55%, var(--navy-900)); }
-  .sos-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 42%; }
-  @media (max-width: 520px) { .band.sos { padding-left: 24px; padding-top: 236px; } .band.sos .sos-art { width: 100%; bottom: auto; height: 220px; } .band.sos .sos-art::after { background: linear-gradient(180deg, #06254a00 55%, var(--navy-900)); } }
+  .band.mec { background: var(--navy-900); padding-left: 44%; }
+  .band.mec .mec-art { position: absolute; left: 0; top: 0; bottom: 0; width: 42%; overflow: hidden; background: #06254a; }
+  .band.mec .mec-art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #06254a00 55%, var(--navy-900)); }
+  .mec-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 42%; }
+  @media (max-width: 520px) { .band.mec { padding-left: 24px; padding-top: 236px; } .band.mec .mec-art { width: 100%; bottom: auto; height: 220px; } .band.mec .mec-art::after { background: linear-gradient(180deg, #06254a00 55%, var(--navy-900)); } }
   .band.wa { background: linear-gradient(100deg, var(--navy-950), var(--navy-900)); }
   .wa-phone { position: absolute; right: 26px; top: 24px; width: 220px; height: 410px; border-radius: 34px; background: #0b141a; border: 7px solid #0d0e10; outline: 1.5px solid #3a3d44; box-shadow: 0 30px 50px -20px #000, inset 0 0 0 1px #ffffff12; overflow: hidden; transform: rotate(-4deg); display: flex; flex-direction: column; }
   .wa-phone::after { content: ""; position: absolute; inset: 0; border-radius: 27px; background: linear-gradient(125deg, #ffffff14 0%, #ffffff00 32%); pointer-events: none; }
@@ -610,6 +610,16 @@
   .cb-precos strong { font-family: var(--display); font-weight: 900; font-style: italic; font-size: clamp(3rem, 13vw, 5.2rem); line-height: 1.05; color: var(--yellow); white-space: nowrap; }
   .cb-precos small { font-size: .36em; font-weight: 700; }
   .cb-precos em { margin-top: 10px; font-style: normal; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+  .cinco { list-style: none; display: grid; margin-top: 30px; border-top: 2px solid var(--navy-900); }
+  .cinco li { display: grid; grid-template-columns: 9.2rem 1fr; align-items: center; padding: 14px 0; border-bottom: 1px solid var(--line); }
+  .cinco b { font-family: var(--display); font-weight: 900; font-style: italic; font-size: 2.5rem; line-height: 1; color: var(--navy-900); white-space: nowrap; }
+  .cinco span { font-weight: 600; line-height: 1.3; }
+  @media (min-width: 760px) {
+    .cinco { grid-template-columns: 1fr 1fr 1.45fr; margin-top: 40px; }
+    .cinco li { display: flex; gap: 16px; padding: 22px 0; border-bottom: 0; }
+    .cinco li + li { padding-left: clamp(18px, 3vw, 36px); border-left: 1px solid var(--line); }
+    .cinco b { font-size: clamp(2.6rem, 4.6vw, 3.6rem); }
+  }
   @media (min-width: 900px) { .cb { padding: 28px 0 52px; } .cb-in { grid-template-columns: 1fr 1.1fr; gap: 60px; align-items: center; } }
 
   /* ===== História e valores ===== */
@@ -742,11 +752,12 @@
   "name": "Alemão Pneus",
   "legalName": "Bassetto Pneus Ltda",
   "taxID": "04.174.056/0001-13",
-  "description": "Centro automotivo no Centro de Botucatu: pneus multimarcas, alinhamento 3D, balanceamento computadorizado, injeção eletrônica, mecânica, freios, suspensão, conserto de pneus e leva e traz gratuito.",
-  "makesOffer": [{ "@type": "Offer", "price": "0", "priceCurrency": "BRL", "itemOffered": { "@type": "Service", "name": "Leva e traz gratuito", "description": "Buscamos o cliente em casa ou no trabalho e também buscamos e entregamos o carro, sem custo adicional." } }],
+  "description": "Centro automotivo no Centro de Botucatu: pneus multimarcas, alinhamento 3D, balanceamento computadorizado, injeção eletrônica, mecânica completa, câmbio automático, freios, suspensão, conserto de pneus e leva e traz gratuito em Botucatu.",
+  "paymentAccepted": "Pix, cartão de crédito",
+  "makesOffer": [{ "@type": "Offer", "price": "0", "priceCurrency": "BRL", "itemOffered": { "@type": "Service", "name": "Leva e traz gratuito", "description": "Buscamos o cliente em casa ou no trabalho e também buscamos e entregamos o carro, sem custo adicional dentro do município de Botucatu." } }],
   "telephone": "+55-14-3882-1270",
   "contactPoint": [{ "@type": "ContactPoint", "telephone": "+55-14-3882-3545", "contactType": "customer service" }, { "@type": "ContactPoint", "telephone": "+55-14-99798-7912", "contactType": "customer service", "contactOption": "WhatsApp" }],
-  "email": "escritorio.alemaopneus@hotmail.com",
+  "email": "contato@alemaopneusbotucatu.com.br",
   "address": { "@type": "PostalAddress", "streetAddress": "Av. Marechal Floriano Peixoto, 350 - Centro", "addressLocality": "Botucatu", "addressRegion": "SP", "postalCode": "18603-730", "addressCountry": "BR" },
   "geo": { "@type": "GeoCoordinates", "latitude": -22.8783301, "longitude": -48.4428469 },
   "openingHoursSpecification": [
@@ -827,9 +838,9 @@
     <a class="qcard wa-link" data-msg="Olá, Alemão! Gostaria de pedir um orçamento." href="#" target="_blank" rel="noopener">
       <svg viewBox="0 0 48 48"><path d="M12 4h17l9 9v31H12z"/><path d="M29 4v9h9M18 22h14M18 29h14M18 36h9"/></svg>
       <span><b>Pedir orçamento</b><small>Rápido e sem compromisso</small></span></a>
-    <a class="qcard yel wa-link" data-socorro data-msg="Socorro, Alemão! Preciso de ajuda com meu carro agora." href="#" target="_blank" rel="noopener">
-      <svg viewBox="0 0 48 48"><path d="M14 36V26a10 10 0 0 1 20 0v10"/><path d="M10 36h28v5H10zM24 6v5M8 14l3.5 3.5M40 14l-3.5 3.5M4 26h4M40 26h4"/></svg>
-      <span><b>Precisa de socorro?</b><small>Atendimento imediato</small></span></a>
+    <button class="qcard yel" data-go="leva-e-traz">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 31v-7l4-2 5-9h17l7 9 5 2v7h-5M14 31h19M5 31h2"/><circle cx="11" cy="32" r="4"/><circle cx="36" cy="32" r="4"/><path d="M12 22h23M23 13v9"/></svg>
+      <span><b>Leva e traz grátis</b><small>Em Botucatu</small></span></button>
   </div>
 </div>
 
@@ -848,14 +859,14 @@
     <div class="lt-box reveal">
       <div class="lt-head">
         <p class="kicker">Leva e traz gratuito</p>
-        <h2 id="ltTitle">Sem tempo de vir? <span class="hl">A gente busca e devolve seu carro.</span> Sem custo.</h2>
-        <p class="lt-sub">Buscamos você em casa ou no trabalho. E, se você não tiver tempo de vir até a loja, buscamos e entregamos o seu carro, sem custo adicional.</p>
+        <h2 id="ltTitle">Sem tempo de vir? <span class="hl">A gente busca e devolve seu carro.</span></h2>
+        <p class="lt-sub">Buscamos você em casa ou no trabalho. E, se você não tiver tempo de vir até a loja, buscamos e entregamos o seu carro. É grátis em Botucatu, para qualquer serviço. Fora do município há uma taxa, consulte.</p>
         <a class="btn btn-g arrow wa-link" data-msg="Olá! Quero combinar o leva e traz." href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>Combinar leva e traz</a>
       </div>
       <ol class="lt-route">
         <li><span class="lt-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg></span><b>Buscamos</b><small>Você ou o seu carro, em casa ou no trabalho.</small></li>
         <li><span class="lt-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z"/></svg></span><b>Cuidamos</b><small>O serviço é feito aqui na Alemão Pneus.</small></li>
-        <li><span class="lt-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg></span><b>Entregamos</b><small>O carro volta pra você, sem custo adicional.</small></li>
+        <li><span class="lt-pin" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M10.8 12.2L20 3M16 7l3 3M14 9l2 2"/></svg></span><b>Entregamos</b><small>O carro volta pronto pra você.</small></li>
       </ol>
     </div>
   </div>
@@ -917,13 +928,21 @@
   <div class="wrap cb-in">
     <div>
       <h2 class="title" id="cbTitle">Trocou os pneus? Aproveite e faça o combo.</h2>
-      <p>Alinhamento, balanceamento das 4 rodas e troca dos bicos, na troca dos pneus.</p>
+      <p>Alinhamento, balanceamento das 4 rodas e troca dos bicos, para quem compra os pneus aqui. Vale com um pneu só.</p>
       <p class="cb-gratis"><b>Montagem grátis</b> nos pneus comprados na loja.</p>
     </div>
     <div class="cb-precos">
       <a class="wa-link" data-msg="Olá, Alemão! Vi no site o combo da linha passeio por R$ 180,00 (alinhamento, balanceamento das 4 rodas e troca dos bicos, na troca dos pneus). Quero fazer." href="#" target="_blank" rel="noopener"><span>Linha passeio</span><strong><small>R$</small> 180</strong><em>Pedir no WhatsApp</em></a>
-      <a class="wa-link" data-msg="Olá, Alemão! Vi no site o combo da linha SUV por R$ 250,00 (alinhamento, balanceamento das 4 rodas e troca dos bicos, na troca dos pneus). Quero fazer." href="#" target="_blank" rel="noopener"><span>Linha SUV</span><strong><small>R$</small> 250</strong><em>Pedir no WhatsApp</em></a>
+      <a class="wa-link" data-msg="Olá, Alemão! Vi no site o combo de SUV, picape e van por R$ 250,00 (alinhamento, balanceamento das 4 rodas e troca dos bicos, na troca dos pneus). Quero fazer." href="#" target="_blank" rel="noopener"><span>SUV, picape e van</span><strong><small>R$</small> 250</strong><em>Pedir no WhatsApp</em></a>
     </div>
+  </div>
+  <!-- Condições de compra dos pneus (confirmadas pela loja em 30/12/2026) -->
+  <div class="wrap">
+    <ul class="cinco" aria-label="Condições na compra dos pneus">
+      <li><b>5x</b><span>sem juros<br>no cartão</span></li>
+      <li><b>5%</b><span>de desconto<br>no Pix</span></li>
+      <li><b>5 anos</b><span>de garantia contra<br>defeito de fabricação</span></li>
+    </ul>
   </div>
 </section>
 
@@ -938,15 +957,15 @@
   </div>
 </section>
 
-<!-- ================= Socorro / WhatsApp ================= -->
+<!-- ================= Mecânica / WhatsApp ================= -->
 <section style="padding-top:0">
   <div class="wrap">
     <div class="bands reveal">
-      <div class="band sos">
-        <div class="sos-art" aria-hidden="true"><img class="sos-img" src="/assets/optimized/v1-11.webp" width="1200" height="1080" alt="" decoding="async" loading="lazy"></div>
-        <h3>Pneu furou?<br>Nós vamos até você!</h3>
-        <p>Serviço de socorro para sua segurança e tranquilidade.</p>
-        <a class="btn btn-y arrow wa-link" data-socorro data-msg="Socorro, Alemão! Meu pneu furou. Vocês conseguem me ajudar agora?" href="#" target="_blank" rel="noopener">Solicitar socorro agora</a>
+      <div class="band mec">
+        <div class="mec-art" aria-hidden="true"><img class="mec-img" src="/assets/optimized/v1-11.webp" width="1200" height="1080" alt="" decoding="async" loading="lazy"></div>
+        <h3>Mecânica completa, no mesmo lugar</h3>
+        <p>Mecânica em geral, injeção eletrônica e câmbio automático.</p>
+        <a class="btn btn-y arrow wa-link" data-msg="Olá, Alemão! Meu carro precisa de mecânica. Posso explicar o problema?" href="#" target="_blank" rel="noopener">Explicar o problema</a>
       </div>
       <div class="band wa">
         <div class="wa-phone" aria-hidden="true">
@@ -978,7 +997,7 @@
     <p class="kicker">Sobre nós</p>
     <h2 class="title">Por que escolher o <span class="hl">Alemão Pneus?</span></h2>
     <div class="years"><strong>+40</strong><span>anos de tradição e confiança<br>no Centro de Botucatu</span></div>
-    <p class="lead">Na Av. Floriano Peixoto, 350, a gente cuida de pneus multimarcas, alinhamento 3D, balanceamento computadorizado, injeção eletrônica, mecânica, freios e suspensão, com uma equipe grande pra resolver rápido.</p>
+    <p class="lead">Na Av. Floriano Peixoto, 350, a gente cuida de pneus multimarcas, alinhamento 3D, balanceamento computadorizado, injeção eletrônica, câmbio automático, mecânica, freios e suspensão, com uma equipe grande pra resolver rápido.</p>
     <ul class="checks">
       <li>Equipe grande e atendimento rápido</li>
       <li>Pneus novos de várias marcas</li>
@@ -1012,9 +1031,9 @@
         </figure>
       </div>
       <div class="hist-txt">
-        <p class="hist-lead">O Alemão Pneus nasceu no início dos anos 1980, fundado pelo Alemão, pai do atual dono, Thieghi Bassetto.</p>
-        <p>Começou como uma pequena borracharia na Avenida Marechal Floriano Peixoto, no coração de Botucatu, onde o trabalho era feito na calçada, com ferramenta simples e muita disposição. Foi assim, atendendo um cliente de cada vez e fazendo cada serviço como se fosse para a própria família, que a borracharia ganhou a confiança da cidade.</p>
-        <p>Com o tempo, a pequena borracharia da calçada cresceu e virou a loja completa de hoje, no número 350 da mesma avenida: pneus novos das principais marcas, peças, borracharia e automecânica, com estacionamento, sala de espera com Wi-Fi e ar-condicionado, acessibilidade e serviço de leva e traz, tudo sem precisar agendar.</p>
+        <p class="hist-lead">O Alemão Pneus começou como Borracharia São Cristóvão, por volta de 1981, fundada pelo Alemão, pai do atual dono, Thieghi Bassetto.</p>
+        <p>Era uma pequena borracharia na Avenida Marechal Floriano Peixoto, no coração de Botucatu, onde o trabalho era feito na calçada, com ferramenta simples e muita disposição. Foi assim, atendendo um cliente de cada vez e fazendo cada serviço como se fosse para a própria família, que a borracharia ganhou a confiança da cidade.</p>
+        <p>Com o tempo, a borracharia da calçada cresceu e, já com o Thieghi, a São Cristóvão passou a se chamar Alemão Pneus. Virou a loja completa de hoje, no número 350 da mesma avenida: pneus novos das principais marcas, peças, borracharia e automecânica, com estacionamento, sala de espera com Wi-Fi e ar-condicionado, acessibilidade e serviço de leva e traz, tudo sem precisar agendar.</p>
         <p>O que não mudou foi o jeito de trabalhar que veio do fundador: preço claro, só o serviço que o carro precisa e a certeza de que dentro de cada carro vai uma família inteira, que precisa voltar para casa em segurança.</p>
       </div>
     </div></div>
@@ -1098,7 +1117,7 @@
         <p><a href="tel:+551438821270">(14) 3882-1270</a></p>
         <p><a href="tel:+551438823545">(14) 3882-3545</a></p>
         <p><a class="wa-link" data-msg="Olá, Alemão! Vim pelo site." href="#" target="_blank" rel="noopener">WhatsApp (14) 99798-7912</a></p>
-        <p><a href="mailto:escritorio.alemaopneus@hotmail.com">escritorio.alemaopneus@hotmail.com</a></p>
+        <p><a href="mailto:contato@alemaopneusbotucatu.com.br">contato@alemaopneusbotucatu.com.br</a></p>
         <div class="social"><a class="ig" href="https://www.instagram.com/alemaopneussbotucatu/" target="_blank" rel="noopener" aria-label="Instagram da Alemão Pneus"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span>@alemaopneussbotucatu<small>2,5 mil seguidores</small></span></a><a class="fb" href="https://www.facebook.com/alemaopneus/" target="_blank" rel="noopener" aria-label="Facebook da Alemão Pneus"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21z"/></svg><span>/alemaopneus<small>Facebook</small></span></a></div>
       </div>
       <div>
@@ -1143,7 +1162,6 @@
 <!-- ================= Configurações fáceis de editar ================= -->
 <script>
   const WHATSAPP = '5514997987912';
-  const SOCORRO = '5514998758750';   // WhatsApp do socorro (14) 99875-8750
   const COMUNIDADE = '';             // link do convite da comunidade no WhatsApp; vazio = botão não aparece
   // Horário: [abre, fecha] por dia (0 = domingo … 6 = sábado); null = fechado
   const HORARIO = {
@@ -1160,7 +1178,7 @@
     { nome: 'Troca de pneus', ic: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v5M12 16v5M3 12h5M16 12h5' },
     { nome: 'Alinhamento', tag: '3D', ic: 'M4 6h5v12H4zM15 6h5v12h-5zM9 12h6M12 3v3M12 18v3' },
     { nome: 'Balanceamento computadorizado', ic: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM4 20l3-3M20 4l-3 3' },
-    { nome: 'Mecânica em geral', ic: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z' },
+    { nome: 'Mecânica e câmbio', ic: 'M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17l3 3 5.3-5.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.4-.4-2.6z' },
     { nome: 'Freios', ic: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 7a9 9 0 0 1 4-3.5M19 7a9 9 0 0 0-4-3.5' },
     { nome: 'Troca de óleo e filtros', ic: 'M4 10h9l4-3 3 2-3 3v6H4zM7 10V7h4M20 14c0 1.5-1 2.5-1 3.5a1 1 0 0 0 2 0c0-1-1-2-1-3.5z' },
     { nome: 'Bateria', ic: 'M3 8h18v12H3zM7 5h3v3H7zM14 5h3v3h-3zM7 14h4M15 12v4M13 14h4' },
@@ -1205,7 +1223,7 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $ = id => document.getElementById(id);
   const wa = (msg, num = WHATSAPP) => `https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
-  document.querySelectorAll('.wa-link[data-msg]').forEach(a => a.href = wa(a.dataset.msg, a.dataset.socorro !== undefined ? SOCORRO : WHATSAPP));
+  document.querySelectorAll('.wa-link[data-msg]').forEach(a => a.href = wa(a.dataset.msg));
   $('year').textContent = new Date().getFullYear();
 
   // Menu do celular
@@ -1339,7 +1357,7 @@
       p: ['Acaba com a trepidação no volante e no banco em velocidade.', 'Evita desgaste irregular dos pneus.', 'Poupa rolamentos, amortecedores e peças da suspensão.'],
       q: 'A cada 10 mil km, na troca ou conserto de pneu, ou se o volante tremer.',
       m: 'Olá, Alemão! Quero fazer o balanceamento das rodas. Qual o valor?' },
-    { o: 'Diagnóstico e conserto de motor, câmbio, embreagem, arrefecimento e demais sistemas do carro, em todas as marcas.',
+    { o: 'Diagnóstico e conserto de motor, câmbio manual e automático, embreagem, arrefecimento e demais sistemas do carro, em todas as marcas.',
       p: ['Um barulho ou luz no painel, quando resolvido cedo, sai bem mais barato.', 'Evita que o carro deixe você na mão na rua ou na estrada.', 'Mantém o consumo de combustível e o desempenho em dia.'],
       q: 'Ao notar barulho diferente, vazamento, luz acesa no painel ou perda de força.',
       m: 'Olá, Alemão! Meu carro está precisando de mecânica. Posso explicar o problema e ver um orçamento?' },
@@ -1412,7 +1430,7 @@
       q: 'A cada 15 dias, sempre com o pneu frio, e antes de viajar.',
       m: 'Olá, Alemão! Quero calibrar os pneus. Posso passar aí?' },
     { o: 'Buscamos você em casa ou no trabalho. E, se você não tiver tempo de vir até a loja, buscamos e entregamos o seu carro.',
-      p: ['Você não precisa parar o seu dia para levar o carro à oficina.', 'Ideal para quem não tem tempo de vir até a loja.', 'Sem custo adicional pelo leva e traz.'],
+      p: ['Você não precisa parar o seu dia para levar o carro à oficina.', 'Ideal para quem não tem tempo de vir até a loja.', 'Grátis em Botucatu, para qualquer serviço. Fora do município há uma taxa, a consultar.'],
       q: 'Sempre que não puder vir até a loja: é só combinar pelo WhatsApp.',
       m: 'Olá! Quero combinar o leva e traz.' },
   ];

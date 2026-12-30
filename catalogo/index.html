@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pneus em Botucatu por medida, carro ou placa | Alemão Pneus</title>
 <meta name="description" content="Encontre o pneu certo para o seu carro na Alemão Pneus, em Botucatu – SP. Busque por medida, por carro ou pela placa, sem cadastro. Retirada e montagem na loja.">
 <link rel="canonical" href="https://www.alemaopneusbotucatu.com.br/catalogo/">
@@ -31,6 +31,7 @@
     <div class="wrap busca-in">
       <div class="busca-form">
         <h1 id="t">Qual é o pneu do <span>seu carro?</span></h1>
+        <div class="garagem" id="garagem" hidden></div>
         <div class="modos" role="group" aria-label="Como você quer buscar">
           <button type="button" data-modo="medida" aria-pressed="true">Medida</button>
           <button type="button" data-modo="carro" aria-pressed="false">Carro</button>
@@ -55,6 +56,7 @@
         </form>
         <p class="aviso" id="aviso" role="status"></p>
         <div class="opcoes" id="opcoes"></div>
+        <button type="button" class="guardar" id="guardar" hidden></button>
       </div>
 
       <!-- A lateral do pneu acompanha a escolha: a parte da medida que está sendo escolhida acende -->
@@ -77,22 +79,31 @@
   <section class="wrap lista" aria-labelledby="res">
     <div class="lista-topo">
       <h2 id="res" role="status">Carregando os pneus…</h2>
+      <p id="tabela" hidden></p>
     </div>
+    <div class="corpo">
     <form class="filtros" id="filtros" role="search" autocomplete="off">
       <label class="f-txt">Pesquisar no catálogo<input id="texto" type="search" enterkeyhint="search" spellcheck="false" placeholder="Marca, modelo ou medida"></label>
       <label>Aro<select id="fAro"></select></label>
       <label>Marca do pneu<select id="fabricante"></select></label>
       <label>Ordem<select id="ordem"><option value="">Por aro</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label>
     </form>
+    <div class="achados">
     <ul class="pneus" id="pneus"></ul>
     <button type="button" class="bt li" id="mais" hidden>Mostrar mais pneus</button>
     <div class="vazio" id="vazio" hidden></div>
-    <p class="retirada"><b>5 anos de garantia</b> contra defeito de fabricação nos pneus.</p>
-    <p class="retirada"><b>Retirada e montagem na loja.</b> Não fazemos entrega de pneus. Av. Mal. Floriano Peixoto, 350, Centro, Botucatu.</p>
+    </div>
+    </div>
+    <dl class="condicoes">
+      <div><dt>5x sem juros</dt><dd>no cartão, ou 5% de desconto no Pix.</dd></div>
+      <div><dt>5 anos de garantia</dt><dd>contra defeito de fabricação.</dd></div>
+      <div><dt>Montagem grátis</dt><dd>nos pneus comprados na loja.</dd></div>
+      <div><dt>Retirada na loja</dt><dd>Av. Mal. Floriano Peixoto, 350, Centro. Não entregamos pneus.</dd></div>
+    </dl>
   </section>
 </main>
 
-<footer class="wrap pe"><p>© Alemão Pneus · Bassetto Pneus Ltda · CNPJ 04.174.056/0001-13</p><a href="/privacidade/">Política de privacidade</a></footer>
+<footer class="wrap pe"><p>© Alemão Pneus · Bassetto Pneus Ltda · CNPJ 04.174.056/0001-13</p><p><a href="/termos/">Termos de uso</a><a href="/privacidade/">Privacidade</a></p></footer>
 
 <button type="button" class="barra" id="barra" hidden><span id="barraTxt"></span><b>Ver pedido</b></button>
 <dialog class="pedido" id="pedido" aria-labelledby="pt">
@@ -101,15 +112,16 @@
   <div class="combo"><label for="combo"><b id="comboNome"></b><small id="comboTxt"></small></label><select id="combo"></select></div>
   <p class="total"><span id="totalRot"></span><b id="total"></b></p>
   <p class="pagar" id="pagar"></p>
+  <p class="confira" id="confira" hidden>Confira se esta é a medida gravada na lateral do seu pneu.</p>
   <p class="nota">Retirada na loja, não entregamos. Nada é cobrado aqui: a equipe confirma o estoque e o valor com você.</p>
   <a class="bt vd" id="enviar" href="#" target="_blank" rel="noopener">Enviar pedido pelo WhatsApp</a>
 </dialog>
 
-<script src="/data/medidas-pneus.js"></script>
-<script src="/data/carros-extra.js"></script>
-<script src="/assets/busca-carro.js"></script>
-<script src="/data/fotos-pneus.js"></script>
-<script src="/catalogo/catalogo.js"></script>
+<script defer src="/data/medidas-pneus.js"></script>
+<script defer src="/data/carros-extra.js"></script>
+<script defer src="/assets/busca-carro.js"></script>
+<script defer src="/data/fotos-pneus.js"></script>
+<script defer src="/catalogo/catalogo.js"></script>
 <script defer src="/assets/analytics-v3.js"></script>
 </body>
 </html>

@@ -21,8 +21,8 @@
   const brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   const wa = m => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(m)}`;
   const el = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; };
-  const opcoes = (sel, rotulo, lista, valor = '') => {
-    sel.replaceChildren(new Option(rotulo, ''), ...lista.map(v => new Option(v, v)));
+  const opcoes = (sel, rotulo, lista, valor = '', conta) => {
+    sel.replaceChildren(new Option(rotulo, ''), ...lista.map(v => new Option(conta ? `${v} (${conta(v)})` : v, v)));
     sel.value = lista.map(String).includes(String(valor)) ? valor : '';
   };
   const noPix = c => Math.round(c * (1 - PIX)), parcela = c => Math.ceil(c / VEZES);
@@ -45,6 +45,11 @@
   let alvo = [];          // medidas buscadas, ex.: ['185/65 R15']
   let quem = '';          // carro ou placa, vai na mensagem
   const pedido = new Map();   // id -> { x, n }
+  // Pedido e carros ficam só no aparelho da pessoa (ver /privacidade/)
+  const guarda = {
+    ler: k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } },
+    por: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } },
+  };
 
   /* ===== Medida ===== */
   const DICA = 'A medida está gravada na lateral do pneu. Exemplo: 205/55 R16.';
@@ -110,9 +115,36 @@
       b.onclick = () => { [...$('opcoes').children].forEach(o => o.setAttribute('aria-pressed', o === b)); gravar(lerMedida(m)); buscar([m]); };
       return b;
     }));
+    ofereceGuardar();
     gravar(meds.length === 1 ? lerMedida(meds[0]) : null);
     buscar(meds);
   }
+  /* ===== Garagem: carros guardados no aparelho, sem cadastro ===== */
+  const MAX_CARROS = 5;
+  const garagem = () => (guarda.ler('ap_garagem') || []).filter(g => g && CARROS.some(c => c.marca === g.marca && c.modelo === g.modelo)).slice(0, MAX_CARROS);
+  const nomeCarro = g => [g.modelo, g.ano].filter(Boolean).join(' ');
+  function escolherCarro(g) {
+    document.querySelector('[data-modo=carro]').click();
+    $('marca').value = g.marca; aoTrocarMarca(); $('modelo').value = g.modelo; aoTrocarModelo(g.ano);
+    if (g.ano && !naoSepara(carro())) { $('ano').value = g.ano; $('ano').dispatchEvent(new Event('change')); }
+    $('garagem').querySelector(`[data-g="${CSS.escape(nomeCarro(g))}"]`)?.focus({ preventScroll: true });
+  }
+  function desenharGaragem() {
+    const l = garagem(); $('garagem').hidden = !l.length;
+    $('garagem').replaceChildren(...(l.length ? [el('b', '', l.length > 1 ? 'Meus carros' : 'Meu carro')] : []), ...l.map(g => {
+      const s = el('span', 'carro'), b = el('button', '', nomeCarro(g)), x = el('button', 'tirar', '×');
+      b.type = x.type = 'button'; b.dataset.g = nomeCarro(g); b.onclick = () => escolherCarro(g);
+      x.setAttribute('aria-label', `Remover ${nomeCarro(g)}`);
+      x.onclick = () => { guarda.por('ap_garagem', garagem().filter(o => nomeCarro(o) !== nomeCarro(g))); desenharGaragem(); ofereceGuardar(); };
+      s.append(b, x); return s;
+    }));
+  }
+  function ofereceGuardar() {
+    const c = carro(), g = c && !$('f-carro').hidden && { marca: c.marca, modelo: c.modelo, ano: +$('ano').value || 0 }, l = garagem();
+    $('guardar').hidden = !g || !quem || l.length >= MAX_CARROS || l.some(o => nomeCarro(o) === nomeCarro(g));
+    if (g) { $('guardar').textContent = `Guardar o ${nomeCarro(g)} neste aparelho`; $('guardar').onclick = () => { if (guarda.por('ap_garagem', [...garagem(), g])) desenharGaragem(); $('guardar').hidden = true; }; }
+  }
+
   function semMedida(txt) {
     const a = el('a', '', 'Mande a foto da lateral do pneu no WhatsApp');
     a.href = wa(`Olá, Alemão! Quero ver pneus para ${quem || 'o meu carro'}. Vou mandar uma foto da lateral do pneu.`); a.target = '_blank'; a.rel = 'noopener';
@@ -150,7 +182,7 @@
   });
 
   /* ===== Troca de modo ===== */
-  function limparBusca() { consulta++; quem = ''; $('aviso').textContent = $('f-medida').hidden ? '' : DICA; $('opcoes').replaceChildren(); gravar({}); buscar([]); }
+  function limparBusca() { consulta++; quem = ''; $('aviso').textContent = $('f-medida').hidden ? '' : DICA; $('opcoes').replaceChildren(); $('guardar').hidden = true; gravar({}); buscar([]); }
   document.querySelectorAll('[data-modo]').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('[data-modo]').forEach(o => { o.setAttribute('aria-pressed', o === b); $('f-' + o.dataset.modo).hidden = o !== b; });
     ultima = ''; $('f-medida').reset(); $('f-carro').reset(); $('f-placa').reset();
@@ -173,31 +205,36 @@
   function linha(x) {
     const li = el('li', 'item');
     const src = /^https:\/\//.test(x.image_url || '') ? x.image_url : window.fotoDoPneu?.(x.title, x.size_label);
-    if (src) { const i = el('img'); i.src = src; i.alt = `Pneu ${x.brand || ''} ${modelo(x)}`; i.width = i.height = 320; i.loading = 'lazy'; i.decoding = 'async'; li.append(i); }
-    else li.append(el('span', 'sem-foto', x.available ? 'Foto em breve' : 'Sem foto'));
+    if (!x.available) { /* sem estoque: linha curta, sem foto */ }
+    else if (src) { const i = el('img'); i.src = src; i.alt = `Pneu ${x.brand || ''} ${modelo(x)}`; i.width = i.height = 320; i.loading = 'lazy'; i.decoding = 'async'; li.append(i); }
+    else li.append(el('span', 'sem-foto', 'Foto em breve'));
     const [txt, cls] = situacao(x), nome = el('p', 'nome'), preco = el('p', 'preco');
     nome.append(el('b', '', x.brand || 'Pneu'), el('span', '', modelo(x)));
-    if (x.temPreco) preco.append(brl(x.price_cents), el('small', 'pix', `${brl(noPix(x.price_cents))} no Pix`), el('small', '', `${VEZES}x de ${brl(parcela(x.price_cents))} sem juros`), ...(x.fresco ? [] : [el('small', 'data', `tabela de ${dia(x)}`)])); else preco.append(el('small', '', 'Preço na confirmação'));
+    if (x.temPreco) preco.append(brl(x.price_cents), el('small', 'pix', `${brl(noPix(x.price_cents))} no Pix`), el('small', '', `${VEZES}x de ${brl(parcela(x.price_cents))} sem juros`)); else preco.append(el('small', '', 'Preço na confirmação'));
     if (!x.available) {   // sem estoque: só consulta
       const a = el('a', 'bt li', 'Consultar'); a.href = wa(`Olá, Alemão! Vocês conseguem o pneu ${x.title.replace(/^PNEU\s+/i, '')}${quem ? ` para ${quem}` : ''}?`); a.target = '_blank'; a.rel = 'noopener';
-      a.setAttribute('aria-label', `Consultar no WhatsApp: ${x.title}`); preco.replaceChildren(el('small', '', 'Preço sob consulta')); li.classList.add('fora');
-      li.append(el('p', 'med', x.rotulo || 'Pneu'), preco, nome, el('p', 'disp ' + cls, txt), a);
+      a.setAttribute('aria-label', `Consultar no WhatsApp: ${x.title}`); li.classList.add('fora');
+      li.append(el('p', 'med', x.rotulo || 'Pneu'), nome, a);
       return li;
     }
     const b = el('button', 'bt am', pedido.has(x.id) ? 'No pedido' : 'Escolher'); b.type = 'button';
     b.setAttribute('aria-label', `${b.textContent}: ${x.brand || ''} ${x.title} ${x.size_label || ''}`);
     b.onclick = () => { if (!pedido.has(x.id)) pedido.set(x.id, { x, n: 4 }); desenhar(); abrir(); };
-    li.append(el('p', 'med', x.rotulo || 'Pneu'), preco, nome, el('p', 'disp ' + cls, txt), b);
+    li.append(el('p', 'med', x.rotulo || 'Pneu'), preco, nome, ...(x.fresco ? [el('p', 'disp ' + cls, txt)] : []), b);
     return li;
+  }
+  function divisa(x) {
+    const li = el('li', 'divisa'); li.append(el('b', '', 'Fora do estoque'), el('span', '', `${x.fresco ? 'Agora' : `Na lista de ${dia(x)}`} estes estavam em falta. A equipe vê se consegue para você.`)); return li;
   }
   function desenhar() {
     let l = alvo.length ? produtos.filter(serve) : produtos;
     const termos = limpo($('texto').value).split(' ').filter(Boolean);   // "speedmax 175 65", "175/65r14", "dunlop aro 15"
     if (termos.length) l = l.filter(x => termos.every(t => t === 'aro' || t === 'pneu' || x.busca.includes(t) || x.colado.includes(t)));
-    opcoes($('fAro'), 'Todos', unicos(l.map(x => x.med?.a).filter(Boolean)).sort((a, b) => a - b), $('fAro').value);
+    const comEstoque = f => l.filter(x => x.available && f(x)).length;
+    opcoes($('fAro'), 'Todos', unicos(l.map(x => x.med?.a).filter(Boolean)).sort((a, b) => a - b), $('fAro').value, v => comEstoque(x => x.med?.a === v));
     if ($('fAro').value) l = l.filter(x => x.med?.a === +$('fAro').value);
     const marcas = unicos(l.map(x => x.brand).filter(Boolean)).sort((a, b) => a.localeCompare(b, 'pt'));
-    opcoes($('fabricante'), 'Todas', marcas, $('fabricante').value);
+    opcoes($('fabricante'), 'Todas', marcas, $('fabricante').value, v => comEstoque(x => x.brand === v));
     if ($('fabricante').value) l = l.filter(x => x.brand === $('fabricante').value);
     const sinal = { menor: 1, maior: -1 }[$('ordem').value];
     if (sinal) l = [...l].sort((a, b) => b.temPreco - a.temPreco || sinal * (a.price_cents - b.price_cents));
@@ -205,13 +242,15 @@
     // Com estoque primeiro. Os sem estoque só aparecem quando a pessoa pesquisa algo.
     const disp = l.filter(x => x.available), fora = refinou || alvo.length ? l.filter(x => !x.available) : [], n = disp.length, total = n + fora.length;
     const itens = [...disp, ...fora].slice(0, limite).map(linha);
-    if (fora.length && n < limite) itens.splice(n, 0, el('li', 'divisa', 'Fora do estoque: consulte a equipe'));
+    if (fora.length && n < limite) itens.splice(n, 0, divisa(fora[0]));
     $('pneus').replaceChildren(...itens); $('pneus').hidden = !total;
     $('mais').hidden = total <= limite; $('vazio').hidden = !!total || estado === 'carregando';
     $('res').textContent = estado === 'carregando' ? 'Carregando os pneus…'
       : n ? `${n} ${n > 1 ? 'opções' : 'opção'}${med ? ' em ' + med : ' de pneu'}`
       : total ? `Pneu ${med || 'sob consulta'}`
       : refinou ? 'Nenhum pneu com essa pesquisa' : med ? `Pneu ${med}` : 'Consulte seu pneu com a equipe';
+    const velho = disp.find(x => !x.fresco);
+    $('tabela').hidden = !velho; if (velho) $('tabela').textContent = `Preços da tabela de ${dia(velho)}. A equipe confirma o estoque com você no WhatsApp.`;
     if (!total && estado !== 'carregando') {
       const a = el('a', 'bt vd', med ? 'Consultar esta medida no WhatsApp' : 'Consultar no WhatsApp');
       a.href = wa(`Olá, Alemão! Quero preço e disponibilidade de pneus${med ? ' ' + med : ''}${quem ? ` para ${quem}` : ''}.`); a.target = '_blank'; a.rel = 'noopener';
@@ -229,38 +268,60 @@
   $('comboNome').textContent = COMBO.nome;
   $('comboTxt').textContent = `Inclui ${COMBO.itens}. Montagem grátis nos pneus comprados na loja.`;
   $('combo').append(new Option('Sem combo', ''), ...COMBO.linhas.map((l, i) => new Option(`${l.nome}: ${brl(l.precoCentavos)}`, i)));
+  const MAX = 20, DIAS_PEDIDO = 7;
+  // Troca só o que mudou: os botões continuam os mesmos no meio de toques rápidos (e o iPhone não dá zoom).
+  function desenharItens() {
+    $('itens').replaceChildren(...[...pedido.values()].map(i => {
+      const li = el('li'), t = el('span'), q = el('span', 'qt'), qtd = el('output', '', i.n), sub = el('small', 'sub');
+      const linhaDe = () => i.x.temPreco ? `${brl(i.x.price_cents)} cada · ${brl(i.x.price_cents * i.n)}` : 'Preço na confirmação';
+      const menos = el('button', '', '−'), mais = el('button', '', '+'), tirar = el('button', 'tirar', 'Remover');
+      const mudar = d => { i.n = Math.max(1, Math.min(MAX, i.n + d)); qtd.textContent = i.n; sub.textContent = linhaDe(); menos.disabled = i.n === 1; mais.disabled = i.n === MAX; };
+      menos.type = mais.type = tirar.type = 'button';
+      [[menos, 'Diminuir'], [mais, 'Aumentar'], [tirar, 'Remover']].forEach(([b, r]) => b.setAttribute('aria-label', `${r}: ${i.x.title}`));
+      menos.onclick = () => { mudar(-1); atualizarPedido(); }; mais.onclick = () => { mudar(1); atualizarPedido(); };
+      tirar.onclick = () => { pedido.delete(i.x.id); desenharItens(); atualizarPedido(); desenhar(); ($('itens').querySelector('.tirar') || $('fechar')).focus(); };
+      mudar(0);
+      t.append(el('b', '', `${i.x.brand || ''} ${i.x.rotulo}`.trim()), el('small', '', modelo(i.x)), sub, tirar);
+      q.append(menos, qtd, mais); li.append(t, q); return li;
+    }));
+  }
   function atualizarPedido() {
     const l = [...pedido.values()], n = l.reduce((s, i) => s + i.n, 0), combo = COMBO.linhas[$('combo').value];
-    $('barra').hidden = !n; $('barraTxt').textContent = `${n} ${n > 1 ? 'pneus' : 'pneu'} no pedido`;
+    guarda.por('ap_pedido', n ? { em: Date.now(), itens: l.map(i => [i.x.id, i.n]), combo: $('combo').value, quem } : null);
+    $('barra').hidden = !n;
     if (!n) { if ($('pedido').open) $('pedido').close(); return; }
-    $('itens').replaceChildren(...l.map(i => {
-      const li = el('li'), t = el('span'), q = el('span', 'qt');
-      t.append(el('b', '', `${i.x.brand || ''} ${i.x.rotulo}`.trim()), el('small', '', i.x.title), el('small', '', i.x.temPreco ? `${brl(i.x.price_cents)} cada` : 'Preço na confirmação'));
-      const bt = (s, d, r) => { const b = el('button', '', s); b.type = 'button'; b.dataset.k = i.x.id + d; b.setAttribute('aria-label', `${r}: ${i.x.title}`);
-        b.onclick = () => { i.n = Math.min(20, i.n + d); if (i.n < 1) pedido.delete(i.x.id); atualizarPedido(); desenhar(); document.querySelector(`[data-k="${b.dataset.k}"]`)?.focus(); }; return b; };
-      const qtd = el('span', '', i.n); qtd.setAttribute('aria-live', 'polite');
-      q.append(bt('−', -1, 'Diminuir'), qtd, bt('+', 1, 'Aumentar')); li.append(t, q); return li;
-    }));
     const certo = l.every(i => i.x.temPreco), tabela = l.find(i => i.x.temPreco && !i.x.fresco), pneus = l.reduce((s, i) => s + i.n * i.x.price_cents, 0);
     const soma = pneus + (combo ? combo.precoCentavos : 0);
+    $('barraTxt').textContent = `${n} ${n > 1 ? 'pneus' : 'pneu'}${certo ? ` · ${brl(soma)}` : ' no pedido'}`;
+    $('confira').hidden = !quem;
     $('totalRot').textContent = certo && tabela ? `Total pela tabela de ${dia(tabela.x)}` : 'Total'; $('total').textContent = certo ? brl(soma) : 'A confirmar';
     const pix = noPix(pneus) + soma - pneus;   // o desconto é nos pneus, o combo não muda
-    $('pagar').textContent = certo ? `No cartão em até ${VEZES}x sem juros. No Pix, 5% de desconto nos pneus: ${brl(pix)}.` : `Pneus em até ${VEZES}x sem juros no cartão ou com 5% de desconto no Pix.`;
+    $('pagar').innerHTML = certo ? `<span>Até ${VEZES}x sem juros no cartão</span><span>Pix, 5% a menos nos pneus: <b>${brl(pix)}</b></span>` : `Pneus em até ${VEZES}x sem juros no cartão ou com 5% de desconto no Pix.`;
     $('enviar').href = wa(['Olá, Alemão! Quero fazer este pedido pelo site:',
       ...l.map(i => `• ${i.n}x ${i.x.brand || ''} ${i.x.title}${i.x.size_label && !i.x.title.includes(i.x.size_label) ? ` ${i.x.size_label}` : ''}${i.x.temPreco ? ` (${brl(i.x.price_cents)} cada)` : ''}`),
       ...(combo ? [`• ${COMBO.nome}, ${combo.nome.toLowerCase().replace('suv', 'SUV')}: ${COMBO.itens} (${brl(combo.precoCentavos)})`] : []),
       ...(certo ? [`Total${tabela ? ` pela tabela de ${dia(tabela.x)}` : ''}: ${brl(soma)}`, `No Pix, com 5% nos pneus: ${brl(pix)}`] : []),
       ...(quem ? [`Para: ${quem}`] : []), 'Retirada na loja. Podem confirmar o estoque?'].join('\n'));
   }
-  function abrir() { atualizarPedido(); if (!$('pedido').open) $('pedido').showModal(); }
+  function abrir() { desenharItens(); atualizarPedido(); if (!$('pedido').open) $('pedido').showModal(); }
   $('barra').addEventListener('click', abrir);
   $('combo').addEventListener('change', atualizarPedido);
+  let enviou = 0;   // dois toques seguidos abrem o WhatsApp uma vez só
+  $('enviar').addEventListener('click', e => { if (Date.now() - enviou < 1500) e.preventDefault(); else enviou = Date.now(); });
+  function voltarPedido() {   // pedido deixado pela metade, com os preços de agora
+    const s = guarda.ler('ap_pedido');
+    if (!s || Date.now() - s.em > DIAS_PEDIDO * 864e5) return guarda.por('ap_pedido', null);
+    for (const [id, n] of s.itens || []) { const x = produtos.find(p => p.id === id && p.available); if (x) pedido.set(id, { x, n: Math.max(1, Math.min(MAX, n | 0)) }); }
+    if (COMBO.linhas[s.combo]) $('combo').value = s.combo;
+    if (!quem && s.quem) quem = s.quem;
+    atualizarPedido();
+  }
   $('fechar').addEventListener('click', () => $('pedido').close());
   $('pedido').addEventListener('click', e => { if (e.target === $('pedido')) $('pedido').close(); });
 
   /* ===== Início ===== */
   const pedida = daUrl(new URLSearchParams(location.search).get('medida')), inicial = lerMedida(pedida);
-  montarMedida(); gravar(); $('aviso').textContent = DICA;
+  montarMedida(); gravar(); $('aviso').textContent = DICA; desenharGaragem();
   if (pedida) alvo = [pedida];
   desenhar();
   (async () => {
@@ -284,6 +345,6 @@
     estado = 'pronto';
     montarMedida(inicial && !SEL.some(s => $(s).value) ? [inicial.l, inicial.p, inicial.a] : undefined);
     if (inicial && alvo[0] === pedida) gravar(inicial);
-    desenhar();
+    voltarPedido(); desenhar();
   })();
 })();

@@ -41,7 +41,7 @@
 
   function chave(item, campo, nome, travado) {
     const b = node('button', undefined, 'sw');
-    b.type = 'button'; b.disabled = travado;
+    b.type = 'button'; b.disabled = travado || !pode('catalogo_editar');
     b.setAttribute('role', 'switch');
     b.setAttribute('aria-checked', item[campo]);
     b.setAttribute('aria-label', `${nome}: ${item.title}`);
@@ -60,6 +60,7 @@
   }
 
   window.renderCatalog = () => {
+    $('novo').hidden = !pode('catalogo_editar');
     const termos = semAcento($('search').value).split(/\s+/).filter(Boolean), f = $('filtro').value;
     const passa = { disp: i => i.available, indisp: i => !i.available, oculto: i => !i.published, loja: daLoja, service: i => i.kind === 'service' }[f] || (() => true);
     const lista = catalog.filter(i => {
@@ -73,7 +74,7 @@
       const tr = node('tr'), it = node('td', undefined, 'it'), ed = node('td', undefined, 'ed');
       tr.dataset.id = i.id;
       it.append(node('b', i.size_label || i.title), node('small', `${i.size_label ? i.title + ' · ' : ''}${daLoja(i) ? 'cadastrado aqui' : 'cód. ' + i.master_code}`));
-      if (daLoja(i)) {
+      if (daLoja(i) && pode('catalogo_editar')) {
         const b = node('button', 'Editar', 'secondary');
         b.type = 'button'; b.setAttribute('aria-label', 'Editar ' + i.title); b.onclick = () => abrir(i);
         ed.append(b);

@@ -61,7 +61,7 @@
   .btn svg { width: 20px; height: 20px; flex: none; }
   .btn-y { background: var(--yellow); color: var(--navy-950); }
   .btn-y:hover { background: var(--yellow-2); }
-  .btn-g { background: var(--green); color: #fff; }
+  .btn-g { background: var(--green); color: var(--navy-950); }
   .btn-g:hover { background: #1fbd5a; }
   .btn-line { background: #fff; color: var(--navy-900); border: 1.5px solid var(--navy-900); }
   .btn-line:hover { background: var(--navy-900); color: #fff; }
@@ -718,7 +718,7 @@
   /* ===== Dock celular ===== */
   .dock { position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 60; display: grid; grid-template-columns: 1.1fr .8fr 1.25fr .8fr 1.1fr; gap: 2px; padding: 6px; border-radius: 18px; background: #06254af2; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 16px 30px -12px #000; }
   .dock a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px; border-radius: 12px; color: #fff; text-decoration: none; font-weight: 700; font-size: .78rem; }
-  .dock a.main { background: var(--green); }
+  .dock a.main { background: var(--green); color: var(--navy-950); }
   .dock a.cat { color: var(--yellow); }
   @media (max-width: 419px) { .dock a { padding-inline: 2px; font-size: .72rem; } }
   .dock svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -745,6 +745,9 @@
     .lt-route::after, .lt-pin { transition: none !important; }
   }
 .account-link{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 13px;min-height:44px;border:1px solid #ffffff35;border-radius:9px;color:white;text-decoration:none;white-space:nowrap;font-weight:700;font-size:.9rem;margin-left:auto}.account-link svg{width:22px;height:22px}.account-link:hover{background:#ffffff13;color:var(--yellow)}.bar .account-link+.btn{margin-left:0}.bar nav a{padding:8px;color:white;font-size:.9rem;font-weight:600;text-decoration:none}.bar.open nav a{padding:14px 8px;border-bottom:1px solid var(--line-dark)}@media(max-width:1300px){.account-link span{display:none}.account-link{padding:10px}.bar .wrap{gap:8px}}@media(max-width:390px){.bar .brand small{display:none}.bar .brand b{font-size:1rem}.bar .wrap{gap:5px}.account-link{padding:8px}}   #svcPrev, #svcNext { min-width: 44px; flex: none; }
+  /* Destaque em fundo claro: faixa amarela sob a palavra, que amarelo sobre branco ninguém lê */
+  section[id], footer[id] { scroll-margin-top: 76px; }
+  #servicos .title .hl, .reviews .title .hl, .book .title .hl { color: inherit; background: linear-gradient(var(--yellow) 0 0) 0 88% / 100% .2em no-repeat; }
   /* Celular: a promessa aparece inteira antes da barra de contato */
   @media (max-width: 599px) { .hero .kicker { display: none; } .hero-marca { margin-bottom: calc(30px + clamp(56px, 13vw, 90px)); } .hero h1 { margin: 12px 0 22px; } }
   @media (max-width: 599px) and (max-height: 760px) { .hero-marca img { width: 92px; } }
@@ -816,6 +819,7 @@
 <script src="/assets/loja.js"></script>
 
 <!-- ================= Hero ================= -->
+<main>
 <section class="hero" id="inicio" style="padding:0">
   <div class="hero-azul" aria-hidden="true"></div>
   <div class="wrap">
@@ -1106,6 +1110,7 @@
 </section>
 
 <!-- ================= Contato ================= -->
+</main>
 <footer class="contact" id="contato">
   <div class="wrap">
     <div class="map" id="mapa"><iframe title="Mapa: Alemão Pneus, Av. Mal. Floriano Peixoto, 350, Botucatu" src="https://maps.google.com/maps?q=Alem%C3%A3o%20Pneus%2C%20Av.%20Mal.%20Floriano%20Peixoto%2C%20350%2C%20Botucatu%20SP&z=16&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>

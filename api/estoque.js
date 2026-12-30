@@ -11,7 +11,10 @@
 // A lista é sempre COMPLETA: pneu que não vier nela fica "indisponível". Com ?teste=1 só confere, não grava.
 //
 // Proteções: lista velha ou pela metade é recusada; item escondido no painel continua escondido;
-// item cadastrado no painel (código LOJA-…) nunca é alterado.
+// item cadastrado no painel (código LOJA-…) nunca é alterado; mudança brusca de preço não entra sozinha:
+//   - muitos preços mudando de uma vez (sinal de arquivo corrompido): a lista inteira é recusada;
+//   - um preço que muda mais de 60%: só aquele pneu é recusado e sai de "disponível".
+//   Reajuste de verdade: a loja confere o resumo e o envio é repetido com ?precos=conferidos
 
 const crypto = require('crypto');
 
@@ -19,6 +22,7 @@ const BASE = process.env.SUPABASE_URL || 'https://uhcetfgjexrbobpacloj.supabase.
 const CHAVE = process.env.SUPABASE_SERVICE_KEY || '';
 const TOKEN = process.env.ESTOQUE_TOKEN || '';
 const MAX = 3000;
+const SALTO = 0.3, SALTO_MAX = 0.6;   // mudança de preço que chama atenção, e a que barra o pneu
 
 function json(res, code, body) {
   res.statusCode = code;
@@ -53,7 +57,7 @@ async function banco(caminho, opcoes = {}) {
 async function atuais() {
   const todos = [];
   for (let de = 0; ; de += 1000) {
-    const parte = await banco(`catalog_items?select=master_code,kind,available,synced_at&order=master_code&limit=1000&offset=${de}`);
+    const parte = await banco(`catalog_items?select=master_code,kind,available,synced_at,price_cents&order=master_code&limit=1000&offset=${de}`);
     todos.push(...parte);
     if (parte.length < 1000) return todos;
   }
@@ -93,6 +97,17 @@ module.exports = async function handler(req, res) {
     const antes = await atuais();
     const tipo = new Map(antes.map(x => [x.master_code, x.kind]));
     for (const c of [...linhas.keys()]) if (tipo.has(c) && tipo.get(c) !== 'product') { linhas.delete(c); recusados.push({ codigo: c, erro: 'codigo ja usado por um servico' }); }
+
+    const variacao = [];
+    for (const x of antes) {
+      const l = linhas.get(x.master_code);
+      if (l && x.price_cents > 0) variacao.push({ codigo: x.master_code, antes: x.price_cents / 100, agora: l.price_cents / 100, mudou: Math.abs(l.price_cents / x.price_cents - 1) });
+    }
+    const saltos = variacao.filter(v => v.mudou > SALTO), conferidos = /[?&]precos=conferidos\b/.test(req.url || '');
+    if (!conferidos && saltos.length >= 5 && saltos.length > variacao.length * .1) {
+      return json(res, 409, { erro: `${saltos.length} de ${variacao.length} preços mudaram mais de ${SALTO * 100}%. Nada foi alterado. Confira com a loja antes de reenviar com ?precos=conferidos`, exemplos: saltos.slice(0, 10).map(({ mudou, ...v }) => v) });
+    }
+    if (!conferidos) for (const v of variacao) if (v.mudou > SALTO_MAX) { linhas.delete(v.codigo); recusados.push({ codigo: v.codigo, erro: `preco mudou demais (${v.antes} -> ${v.agora})` }); }
 
     const pneus = antes.filter(x => x.kind === 'product' && !x.master_code.startsWith('LOJA-'));
     if (pneus.some(x => Date.parse(x.synced_at) > gerado)) return json(res, 409, { erro: 'O painel já tem uma lista mais nova que esta.' });

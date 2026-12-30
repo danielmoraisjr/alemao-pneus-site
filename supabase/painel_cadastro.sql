@@ -5,6 +5,10 @@
 -- os do Master entram por api/estoque.js e não podem ser criados nem excluídos por aqui.
 begin;
 
+do $$ begin
+  if to_regclass('public.equipe') is not null then raise exception 'painel_equipe.sql já foi aplicado e inclui isto. Não rode este arquivo depois dele.'; end if;
+end $$;
+
 alter table public.catalog_items enable row level security;
 grant select, insert, update, delete on public.catalog_items to authenticated;
 grant select, insert, update on public.catalog_items to service_role;

@@ -1,0 +1,46 @@
+/* Páginas de texto (privacidade, termos, 404): mesma cara do catálogo */
+@font-face { font-family: Kanit; font-weight: 800; font-display: swap; src: url(/assets/optimized/v1-2.woff2) format('woff2'); }
+@font-face { font-family: Kanit; font-style: italic; font-weight: 900; font-display: swap; src: url(/assets/optimized/v1-4.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 500; font-display: swap; src: url(/assets/optimized/v1-5.woff2) format('woff2'); }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(/assets/optimized/v1-7.woff2) format('woff2'); }
+:root { --navy-950: #041a33; --navy-900: #06254a; --yellow: #ffb800; --muted: #54657a; --line: #d3dbe6; --display: Kanit, "Arial Black", sans-serif; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: #fff; color: #0b1b2e; font: 500 17px/1.6 Barlow, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
+a, button { touch-action: manipulation; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 3px; }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 0 max(18px, env(safe-area-inset-right)) 0 max(18px, env(safe-area-inset-left)); }
+.topo { background: var(--navy-900); }
+.topo .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 70px; }
+.topo a { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; color: #fff; font-weight: 700; text-decoration: none; }
+.topo a:hover { color: var(--yellow); }
+.topo img { width: 48px; height: auto; }
+.topo b { font: italic 900 1.3rem/1 var(--display); }
+.capa { background: var(--navy-950); color: #fff; padding: 44px 0 40px; }
+.capa h1 { font: italic 900 clamp(2.2rem, 7vw, 3.8rem)/1.02 var(--display); text-wrap: balance; }
+.capa h1 span { color: var(--yellow); }
+.capa p { margin-top: 14px; max-width: 58ch; color: #c9d5e4; }
+.texto { padding-top: 14px; padding-bottom: 60px; }
+.texto section { padding: 30px 0; border-bottom: 1px solid var(--line); }
+.texto h2 { font: 800 1.45rem/1.15 var(--display); color: var(--navy-900); margin-bottom: 12px; text-wrap: balance; }
+.texto p + p, .texto ul { margin-top: 12px; }
+.texto p, .texto li { max-width: 68ch; }
+.texto ul { padding-left: 20px; }
+.texto li + li { margin-top: 6px; }
+.texto a { color: #0b4a8f; }
+.rol { overflow-x: auto; margin-top: 4px; }
+table { width: 100%; min-width: 640px; border-collapse: collapse; font-size: .97rem; }
+th, td { padding: 12px 14px 12px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.45; }
+th { color: var(--muted); font-size: .88rem; }
+.bt { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 8px 22px; border: 1.5px solid var(--navy-900); border-radius: 12px; background: none; color: var(--navy-900); font: 700 1rem Barlow, sans-serif; text-decoration: none; cursor: pointer; }
+.bt:hover { background: var(--navy-900); color: #fff; }
+.capa .bt { border-color: #ffffff66; color: #fff; } .capa .bt.am { background: var(--yellow); border-color: var(--yellow); color: var(--navy-950); } .capa .bt.am:hover { background: #ffc933; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.erro { min-height: calc(100vh - 160px); display: grid; align-items: center; }
+.pe { padding-top: 18px; padding-bottom: 40px; font-size: .9rem; color: var(--muted); }
+.pe a { display: inline-flex; align-items: center; min-height: 44px; padding-right: 16px; color: inherit; }
+@media (min-width: 900px) { .texto section { display: grid; grid-template-columns: 300px 1fr; gap: 0 48px; } .texto h2 { grid-column: 1; grid-row: 1 / 20; } .texto section > :not(h2) { grid-column: 2; } }
+@media (max-width: 699px) {   /* tabela vira blocos no celular, sem rolagem lateral */
+  table { min-width: 0; } thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  tr { display: block; padding: 14px 0; border-bottom: 1px solid var(--line); } tr:last-child { border: 0; }
+  td { display: block; padding: 0; border: 0; } td:first-child { font-weight: 700; color: var(--navy-900); } td + td { margin-top: 4px; } td:nth-child(3) { color: var(--muted); }
+}

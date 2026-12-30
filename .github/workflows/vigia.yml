@@ -1,0 +1,16 @@
+# Confere o site oficial a cada hora. Se falhar, o GitHub avisa por e-mail quem alterou este arquivo por último.
+# Só funciona quando este arquivo estiver na branch main (regra do GitHub para tarefas agendadas).
+name: Vigia do site
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conferir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ferramentas/vigia.js https://www.alemaopneusbotucatu.com.br

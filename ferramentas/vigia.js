@@ -7,7 +7,7 @@ const pegar = async (u, o = {}) => { for (let i = 0; ; i++) try { return await f
   const t0 = Date.now(), home = await pegar(base + '/'), html = await home.text();
   ok(`página inicial abre (${Date.now() - t0} ms)`, home.status === 200 && /Alemão Pneus/.test(html), 'status ' + home.status);
   if (home.status !== 200) process.exit(1);
-  ok('WhatsApp da loja na página', /5514997987912/.test(html + await (await pegar(base + '/assets/home.js')).text()));
+  ok('WhatsApp da loja na página', /5514997987912/.test(html + await (await pegar(base + '/assets/loja.js')).text()));
   for (const h of ['strict-transport-security', 'content-security-policy', 'x-content-type-options']) ok('proteção ' + h, home.headers.has(h));
   const indexa = !/noindex/.test(home.headers.get('x-robots-tag') || '');
   ok(previa ? 'prévia fora do Google' : 'site aparece no Google', previa ? !indexa : indexa);

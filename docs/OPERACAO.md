@@ -10,6 +10,7 @@ Manual de quem cuida do site. Este repositório pode ser lido por qualquer pesso
 | Painel (`/gestao/`) | Vercel | Login pelo Supabase, com verificação em duas etapas |
 | `api/estoque` | Vercel | Recebe a lista do Master e grava no banco |
 | `api/placa`, `api/pecas` | Vercel | Consulta de carro e peças pela placa (desligadas sem chave) |
+| Textos, horário e campanhas da página inicial | `assets/loja.js` | Tudo o que a loja costuma mudar, num arquivo só |
 | Banco | Supabase | Catálogo, equipe, histórico e contagem de visitas |
 | `data/pneus.json` | Repositório | Última tabela da loja. Vale enquanto o banco não tiver nenhum pneu |
 

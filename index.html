@@ -638,6 +638,10 @@
     { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday"], "opens": "07:00", "closes": "19:00" },
     { "@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "07:00", "closes": "14:00" }
   ],
+  "specialOpeningHoursSpecification": [
+    { "@type": "OpeningHoursSpecification", "validFrom": "2026-12-31", "validThrough": "2026-12-31", "opens": "07:00", "closes": "12:00" },
+    { "@type": "OpeningHoursSpecification", "validFrom": "2027-01-01", "validThrough": "2027-01-01", "opens": "00:00", "closes": "00:00" }
+  ],
   "sameAs": ["https://www.instagram.com/alemaopneussbotucatu/", "https://www.facebook.com/alemaopneus/"],
   "areaServed": "Botucatu - SP",
   "aggregateRating": { "@type": "AggregateRating", "ratingValue": "4.6", "bestRating": "5", "reviewCount": "513" }
@@ -955,6 +959,12 @@
     5: ['07:00', '19:00'],
     6: ['07:00', '14:00'],
   };
+  // Feriados e dias diferentes: 'ano-mês-dia': [abre, fecha] ou null = fechado. Vale no lugar do horário normal.
+  // Ao mudar aqui, mude também em "specialOpeningHoursSpecification" (dados do Google, no começo da página).
+  const HORARIO_ESPECIAL = {
+    '2026-12-31': ['07:00', '12:00'],
+    '2027-01-01': null,
+  };
   const FOTOS = ['/assets/optimized/v1-23.webp', '/assets/optimized/v1-24.webp', '/assets/optimized/v1-25.webp', '/assets/optimized/v1-26.webp', '/assets/optimized/v1-27.webp', '/assets/optimized/v1-28.webp', '/assets/optimized/v1-29.webp', '/assets/optimized/v1-30.webp', '/assets/optimized/v1-31.webp', '/assets/optimized/v1-32.webp', '/assets/optimized/v1-33.webp', '/assets/optimized/v1-34.webp', '/assets/optimized/v1-35.webp', '/assets/optimized/v1-36.webp', '/assets/optimized/v1-37.webp', '/assets/optimized/v1-38.webp', '/assets/optimized/v1-39.webp', '/assets/optimized/v1-40.webp', '/assets/optimized/v1-41.webp', '/assets/optimized/v1-42.webp', '/assets/optimized/v1-43.webp', '/assets/optimized/v1-44.webp'];
   const SERVICOS = [
     { nome: 'Troca de pneus', ic: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v5M12 16v5M3 12h5M16 12h5' },
@@ -1101,19 +1111,31 @@
   const DIAS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
   const hm = s => { const [h, m] = s.split(':').map(Number); return h * 60 + m; };
   const fh = s => { const [h, m] = s.split(':'); return +h + 'h' + (m !== '00' ? m : ''); };
+  const ddmm = dt => dt.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+  const daquiA = n => { const x = new Date(); return new Date(x.getFullYear(), x.getMonth(), x.getDate() + n); };
+  const chaveDia = dt => `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
+  const ehEspecial = dt => chaveDia(dt) in HORARIO_ESPECIAL;
+  const horarioDe = dt => ehEspecial(dt) ? HORARIO_ESPECIAL[chaveDia(dt)] : HORARIO[dt.getDay()];
+  const minutosAgora = () => { const n = new Date(); return n.getHours() * 60 + n.getMinutes(); };
   function updateHours() {
-    const now = new Date(), d = now.getDay(), mins = now.getHours() * 60 + now.getMinutes(), t = HORARIO[d];
+    const hoje = daquiA(0), d = hoje.getDay(), mins = minutosAgora(), t = horarioDe(hoje);
     let txt, open = false;
     if (t && mins >= hm(t[0]) && mins < hm(t[1])) { open = true; txt = `Aberto agora · fecha às ${fh(t[1])}`; }
     else if (t && mins < hm(t[0])) txt = `Fechado · abre hoje às ${fh(t[0])}`;
     else {
       txt = 'Fechado';
-      for (let i = 1; i <= 7; i++) { const nd = (d + i) % 7, h = HORARIO[nd]; if (h) { txt = `Fechado · abre ${i === 1 ? 'amanhã' : DIAS[nd].toLowerCase()} às ${fh(h[0])}`; break; } }
+      for (let i = 1; i <= 14; i++) {
+        const dt = daquiA(i), h = horarioDe(dt);
+        if (h) { txt = `Fechado · abre ${i === 1 ? 'amanhã' : i < 7 ? DIAS[dt.getDay()].toLowerCase() : 'dia ' + ddmm(dt)} às ${fh(h[0])}`; break; }
+      }
     }
     $('status').className = 'status ' + (open ? 'open' : 'closed');
     $('status').querySelector('span').textContent = txt;
-    $('hoursTable').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i =>
-      `<tr class="${i === d ? 'now' : ''}"><td>${DIAS[i]}</td><td>${HORARIO[i] ? fh(HORARIO[i][0]) + ' às ' + fh(HORARIO[i][1]) : 'Fechado'}</td></tr>`).join('');
+    // Cada linha mostra a próxima ocorrência do dia, já com feriado; a data aparece só quando o horário é diferente
+    $('hoursTable').innerHTML = [1, 2, 3, 4, 5, 6, 0].map(i => {
+      const dt = daquiA((i - d + 7) % 7), h = horarioDe(dt);
+      return `<tr class="${i === d ? 'now' : ''}"><td>${DIAS[i]}${ehEspecial(dt) ? ` (${ddmm(dt)})` : ''}</td><td>${h ? fh(h[0]) + ' às ' + fh(h[1]) : 'Fechado'}</td></tr>`;
+    }).join('');
   }
   updateHours(); setInterval(updateHours, 60000);
 
@@ -1498,9 +1520,9 @@
   });
   const days = [];
   for (let i = 0; days.length < 30 && i < 60; i++) {
-    const d = new Date(); d.setDate(d.getDate() + i);
-    if (!HORARIO[d.getDay()]) continue;
-    const label = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : `${DIAS[d.getDay()]}, ${d.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })}`;
+    const d = daquiA(i), h = horarioDe(d);
+    if (!h || (i === 0 && minutosAgora() >= hm(h[1]))) continue;   // fechado, ou hoje já encerrou
+    const label = i === 0 ? 'Hoje' : i === 1 ? 'Amanhã' : `${DIAS[d.getDay()]}, ${ddmm(d)}`;
     days.push(opt(label));
   }
   $('bDia').innerHTML = days.join('');
